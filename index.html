@@ -42,7 +42,7 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .pri{width:100%;min-height:52px;padding:6px 16px;border-radius:27px;background:#F6CF68;color:#4F3E31;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
 .wht{width:100%;min-height:50px;padding:6px 16px;border:1px solid #E3D5C2;border-radius:26px;background:#FFF;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
 .mini{height:44px;padding:0 16px;border:1px solid #E3D5C2;border-radius:22px;background:#FFF;font-size:14px;white-space:nowrap}
-.mini.on{background:#F3EBDF}
+.mini.on{background:#F3EBDF;border-color:#F3EBDF}
 .link{height:44px;padding:0 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .center{align-self:center}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
@@ -51,7 +51,7 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .beige .row,.ask .row{margin-top:12px}
 .two{height:46px;border-radius:23px;border:1px solid #E3D5C2;background:#FFF;font-size:15px;padding:0 8px}
 .two.y{border:0;background:#F6CF68;color:#4F3E31}
-.two.pink{background:#F6DDD6;border-color:#E9C6BC}
+.two.pink{background:#F6DDD6;border-color:#F6DDD6}
 .ask{padding:15px;border-radius:16px;background:#F8F1E6}
 /* 一覧 */
 .top{padding:12px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #EFE4D5;background:#FFFDF9}
@@ -69,7 +69,7 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .wrap .cat{font-size:14px;padding:0 13px}
 .wrap .cat,.wrap .tag{white-space:normal}
 .cat.sel{color:#3E2F25}
-.tag.sel{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;color:#5A3A22}
+.tag.sel{color:#5A3A22;-webkit-text-stroke:.45px #5A3A22}
 .picked .tag:not(.sel):not(.add){color:#7D6A57}
 .swrow{width:100%;min-height:58px;padding:12px 16px;display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;line-height:1.5}
 .swrow span{flex:1}
@@ -94,7 +94,7 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .empty{margin:40px 0;text-align:center}
 /* 写真 */
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.slot{width:100%;height:104px;border:1px solid #E3D5C2;border-radius:14px;background:#F8F1E6;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden}
+.slot{width:100%;height:104px;border:0;border-radius:14px;background:#F8F1E6;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden}
 .slot img{width:100%;height:100%;object-fit:cover}
 .cap{font-size:13px;text-align:center}
 .pos{width:100%;height:44px;border:1px solid #E3D5C2;border-radius:12px;background:#FFF;padding:0 6px;font-size:14px}
@@ -159,7 +159,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:#8FC
 .view img{display:block;width:100%;min-height:0;margin:auto}
 .view.zoom img{width:220%;max-width:none}
 .view button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:41}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:12px 20px;border-radius:24px;background:#E6F3ED;border:1px solid #CFE8DC;color:#4F3E31;font-size:14px;text-align:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:12px 20px;border-radius:24px;background:#E6F3ED;border:0;color:#4F3E31;font-size:14px;text-align:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 
@@ -382,7 +382,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const COLORS = [['ピンク', '#E5A396', '#F6DDD6'], ['水色', '#9DBDD3', '#DCE8F0'], ['緑', '#9CC596', '#DFEEDD'], ['黄色', '#E6C462', '#F8EBC4'], ['紫', '#C5A3C5', '#EEE0EE'], ['オレンジ', '#EBAA73', '#FBE3CE'], ['ミント', '#86C5AF', '#D9EFE6'], ['青', '#8593C4', '#DDE2F2'], ['茶色', '#B08F73', '#E9DCCF'], ['グレー', '#B5AEA6', '#E8E5E0']];
 const DEF = {
   title: 'ごはんどうしよ',
-  cats: ['肉料理', '魚料理', '野菜料理', 'ごはん・麺', 'デザート'].map((name, i) => ({ id: 'c' + (i + 1), name, color: i })),
+  cats: [['c1', '肉料理', 0], ['c2', '魚料理', 1], ['c3', '副菜', 2], ['c4', 'ごはん・丼', 3], ['c6', 'パスタ・麺', 5], ['c7', 'カレー', 8], ['c8', 'スープ・汁物', 6], ['c5', 'デザート', 4]].map(([id, name, color]) => ({ id, name, color })),
   tags: ['ホットクック', '炊飯器', 'ホットプレート', '作り置き'].map((name, i) => ({ id: 't' + (i + 1), name })),
   words: { auto: true, list: DEF_WORDS },
   kago: { recipes: [], items: [] },
@@ -390,9 +390,12 @@ const DEF = {
   flags: { howto: 0, knows: false, installed: false, askedInstall: false, msg: 'これ美味しかったから作ってみてー' }
 };
 let R = [], K = {};
+// 前の版の「最初から入っているカテゴリ」。自分で変えていなければ、新しい8つにする
+const OLD_CATS = JSON.stringify(['肉料理', '魚料理', '野菜料理', 'ごはん・麺', 'デザート'].map((name, i) => ({ id: 'c' + (i + 1), name, color: i })));
 async function loadAll() {
   R = await dbAll('recipes');
   for (const k of Object.keys(DEF)) { const v = await dbGet('kv', k); K[k] = v === undefined ? structuredCloneSafe(DEF[k]) : (v && typeof v === 'object' && !Array.isArray(v) ? { ...structuredCloneSafe(DEF[k]), ...v } : v); }
+  if (JSON.stringify(K.cats) === OLD_CATS) K.cats = structuredCloneSafe(DEF.cats);
   setWords(K.words.list);
   try { rev = localStorage.getItem('gohandoushiyo-rev') || rev; } catch {}
 }
@@ -608,7 +611,7 @@ SCREENS.list = () => {
   put(`<div class="top"><div class="ttl"><h1>${esc(K.title || DEF.title)} <span class="sub" id="cnt" style="font-family:'Kosugi Maru',sans-serif;font-weight:400;white-space:nowrap"></span></h1>
     <span style="display:flex;gap:2px;flex:none">${kagoBtn()}<button class="ico" data-a="go" data-v="/settings" aria-label="設定">${I.set}</button></span></div>
     <div style="display:flex;gap:8px"><input class="in search" type="search" aria-label="レシピを検索" placeholder="料理名・材料でさがす" value="${esc(F.q)}" data-i="q"><button class="round" data-a="flike" aria-label="作りたいレシピだけ見る" aria-pressed="${F.like}">${I.heart(F.like)}</button></div>
-    <div class="scroll" id="cb" role="group" aria-label="カテゴリ">${[{ id: '', name: 'すべて' }, ...K.cats, { id: '-', name: '未分類' }].map((c) => `<button class="cat${F.cat === c.id ? ' sel' : ''}" aria-pressed="${F.cat === c.id}" style="${F.cat === c.id ? catSel(c.color === undefined ? null : c) : 'background:' + (c.id === '' ? '#FFF' : catBg(c.id === '-' ? null : c))}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    <div class="scroll" id="cb" role="group" aria-label="カテゴリ">${[{ id: '', name: 'すべて' }, ...K.cats, { id: '-', name: '未分類' }].map((c) => `<button class="cat${F.cat === c.id ? ' sel' : ''}" aria-pressed="${F.cat === c.id}" style="${F.cat === c.id ? catSel(c.color === undefined ? null : c) : (c.id === '' ? '' : 'background:' + catBg(c.id === '-' ? null : c) + ';border-color:' + catBg(c.id === '-' ? null : c))}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
     ${K.tags.length ? `<div class="scroll${F.tag ? ' picked' : ''}" id="tb" role="group" aria-label="タグ">${K.tags.map((t) => `<button class="tag${F.tag === t.id ? ' sel' : ''}" aria-pressed="${F.tag === t.id}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}</div>` : ''}</div>
     <div class="list" id="list"></div><button class="fab" data-a="add" aria-label="レシピを追加">${I.plus}</button>`);
   listBody();
@@ -871,7 +874,7 @@ SCREENS.r = (id) => {
     <div class="stack" style="gap:10px"><div style="display:flex;align-items:flex-start;margin:-6px -10px 0 0"><h1 style="padding-top:7px">${esc(showName(r))}</h1><button class="heart" data-a="like" aria-label="作りたいに入れる" aria-pressed="${!!r.like}">${I.heart(r.like, 29)}</button></div>
       <div class="wrap" style="gap:6px"><span class="chip" style="background:${catBg(c)}">${esc(c ? c.name : '未分類')}</span>${tagsOf(r).map((t) => `<span class="chip">＃${esc(t.name)}</span>`).join('')}</div>
       ${only ? `<a class="pri" style="min-height:56px;margin-top:6px" href="${link(r.url)}" target="_blank" rel="noopener noreferrer">元のページを見る</a><p class="sub" style="text-align:center">${esc(siteName(r.url))}のページが開きます</p>` : ''}
-      <div class="row" style="margin-top:4px"><button class="two" style="height:48px;border-radius:24px${cook.on ? ';background:#CFE8DC' : ''}" data-a="cook" aria-pressed="${cook.on}">${cook.on ? '料理終了' : '料理開始'}</button><button class="two" style="height:48px;border-radius:24px" data-a="made">作った！</button></div>
+      <div class="row" style="margin-top:4px"><button class="two" style="height:48px;border-radius:24px${cook.on ? ';background:#CFE8DC;border-color:#CFE8DC' : ''}" data-a="cook" aria-pressed="${cook.on}">${cook.on ? '料理終了' : '料理開始'}</button><button class="two" style="height:48px;border-radius:24px" data-a="made">作った！</button></div>
       ${cook.on ? '<p class="note" aria-live="polite">画面が消えないようにしています。最後にさわってから20分たつか、この画面を離れるとオフになります。</p>' : ''}
       ${ui.msg ? `<div class="note undo" aria-live="polite"><span>${esc(ui.msg)}</span>${ui.undo ? '<button class="link" data-a="undo">取り消す</button>' : ''}</div>` : ''}
       ${r.made.length ? `<div class="dates"><span>作った日</span>${r.made.map((d) => `<button data-a="askDay" data-v="${d}">${dayText(d)}</button>`).join('')}</div>` : ''}
@@ -1048,7 +1051,7 @@ SCREENS.bunrui = () => {
       <button class="ar" data-a="up" data-v="${i}" aria-label="上へ"${i ? '' : ' disabled'}>${I.up}</button><button class="ar" data-a="down" data-v="${i}" aria-label="下へ"${i < list.length - 1 ? '' : ' disabled'}>${I.down}</button><button class="ar del" data-a="askDel" data-v="${x.id}" aria-label="消す">${I.bin}</button></div>
       ${isC && ui.pal === x.id ? `<div class="pal">${COLORS.map((c, k) => `<button data-a="color" data-v="${k}" aria-label="${c[0]}"><i style="background:${c[1]}${x.color === k ? ';border-color:#6B5646' : ''}"></i></button>`).join('')}</div>` : ''}
       ${ui.ask === x.id ? `<div style="padding:0 2px 10px">${askBox('「' + esc(x.name) + '」を消しますか？ ' + (isC ? 'レシピは消えずに「未分類」へ移ります。' : 'レシピは消えません。'), '消す', 'del', x.id)}</div>` : ''}</div>`).join('')}</div>` : ''}
-    <button style="height:52px;border-radius:14px;background:#FBEBC0" data-a="add">＋ 追加</button></div>`);
+    <button style="height:52px;border-radius:26px;background:#F6CF68;color:#4F3E31" data-a="add">＋ 追加</button></div>`);
   const save = async (l) => { K[m] = l; K.bk.dirty = true; await safe(() => dbWrite([['kv', m, l], ['kv', 'bk', K.bk]])); redraw(); };
   const move = (a, b) => { const l = [...list]; [l[a], l[b]] = [l[b], l[a]]; ui.ask = ui.pal = null; save(l); };
   acts.mode = (v) => { ui.m = v; ui.ask = ui.pal = null; redraw(); };
@@ -1082,7 +1085,7 @@ SCREENS.words = () => {
     if (ui.w !== g.id) return `<button class="set" data-a="open" data-v="${g.id}"><span>${name}<small>${esc(g.forms.filter((f) => f !== (g.use || g.forms[0])).join('、'))}${g.use ? '' : '（そろえない）'}</small></span>${I.next}</button>`;
     return `<div class="set" style="display:block;padding:0 0 12px"><button data-a="open" data-v="" style="width:100%;min-height:52px;text-align:left;font-size:16px">${name}</button><div class="wrap picked">${g.forms.map((f, i) => `<button class="tag${g.use === f ? ' sel' : ''}" aria-pressed="${g.use === f}" data-a="use" data-v="${i}">${esc(f)}</button>`).join('')}<button class="tag${g.use ? '' : ' sel'}" aria-pressed="${!g.use}" data-a="use" data-v="-1">そろえない</button></div>
       <div style="display:flex;justify-content:space-between;margin:6px -8px 0"><button class="link" data-a="form">書き方を足す</button>${g.own ? '<button class="link" data-a="askDel">この言葉を消す</button>' : ''}</div>${ui.ask ? askBox('「' + name + '」を消しますか？ レシピの文は変わりません。', '消す', 'del') : ''}</div>`;
-  }).join('')}</div><button style="height:52px;border-radius:14px;background:#FBEBC0" data-a="add">＋ 言葉を追加</button></div>`);
+  }).join('')}</div><button style="height:52px;border-radius:26px;background:#F6CF68;color:#4F3E31" data-a="add">＋ 言葉を追加</button></div>`);
   const save = async (o) => { K.words = { ...K.words, ...o }; setWords(K.words.list); K.bk.dirty = true; await safe(() => dbWrite([['kv', 'words', K.words], ['kv', 'bk', K.bk]])); redraw(); };
   const edit = (f) => save({ list: w.list.map((g) => g.id === ui.w ? { ...g, ...f(g) } : g) });
   // 使えない言葉をはぶく（ほかで使っているもの、ひらがな・カタカナ1文字だけのもの）
