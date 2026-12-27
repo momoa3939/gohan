@@ -121,6 +121,7 @@ input[type=checkbox]:checked{border-color:#BFE3D3;background-color:#BFE3D3;backg
 input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 .how{padding-left:28px;display:flex;flex-direction:column;gap:12px;font-size:16px}
 .how img,.last img{width:auto;max-width:55%;max-height:260px;border-radius:14px;margin-top:8px;display:block}
+.last.lastn{padding-left:28px}
 .memo{white-space:pre-wrap}
 .sec{font-size:18px}
 /* かご */
@@ -185,7 +186,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2026-12-28 00:23';
+const VERSION = '2026-12-28 05:55';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -344,16 +345,54 @@ const RE_SERV = /^[（(【]?\s*約?\s*[0-9０-９][0-9０-９～〜~\-]*\s*(?:�
 // 本文ではない行（ボタンの文字、写真の説明など）
 const RE_NOISE = /^(?:.{0,15}アプリで(?:ひらく|開く|見る|みる)|無料アプリでみる|レシピを(?:保存|印刷|シェア).*|保存(?:する)?|共有(?:する)?|シェア(?:する)?|印刷(?:する)?|もっと(?:見る|読む)|買い物リスト.*|広告|PR|スポンサー.*|ログイン|新規登録.*|.*(?:作り方|手順)\s*[0-9０-９]+\s*の?写真|.*(?:レシピ|手順)の(?:メイン)?写真|手順\s*[0-9０-９]+の画像|写真\s*[0-9０-９]+\s*枚)$/;
 // 作り方の終わりのしるし
-const RE_END = /^[\s【\[■●◆▼]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある|つくれぽ|みんなの(?:つくれぽ|レビュー)|.*件\s*のつくれぽ|似た|関連|おすすめ|その他のレシピ|人気の|レビュー|たべれぽ|栄養|カロリー|著者|アプリをダウンロード|Copyright|©|関連(?:キーワード|記事)|あなたに(?:オススメ|おすすめ)|注目キーワード|初出】|PAGE\s*TOP|お問い合わせ|サイトマップ|プライバシーポリシー|利用規約|運営会社|会社概要)/;
+const RE_END = /^[\s【\[■●◆▼]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある|つくれぽ|みんなの(?:つくれぽ|レビュー)|.*件\s*のつくれぽ|似た|関連|おすすめ|その他のレシピ|人気の|レビュー|たべれぽ|栄養|カロリー|著者|アプリをダウンロード|Copyright|©|関連(?:キーワード|記事)|あなたに(?:オススメ|おすすめ)|注目キーワード|初出】|PAGE\s*TOP|お問い合わせ|サイトマップ|プライバシーポリシー|利用規約|運営会社|会社概要|いいなと思ったら応援|チップで応援|この記事が参加している募集|この記事が気に入ったら|料理を安全に楽しむ|こちらのレシピも|記事をよむ)/;
+// 材料の中にまぎれる、分量を変えるボタンとその説明
+const RE_INGNOISE = /^分量の(?:調整|変更)$|^.*(?:分量|人数).*(?:調整|変更|目安|異な).*。$/;
 // 作者さんのお知らせ（話題入りのお礼など）は手順ではない
 const RE_THANKS = /話題入り|殿堂入り|人気検索|人気ランキング|トップ\s*[0-9０-９]+\s*入り|つくれぽ\s*[0-9０-９]+/;
+// 「【豚バラ炒め】材料」「【豚バラ炒めの作り方】」のように、料理名とくっついた見出しを「材料」「作り方」に直す
+function plainHeads(ls) {
+  const W = '(材\\s*料|作り方|つくり方|作りかた|手順)';
+  const A = new RegExp('^[【「『＜《〈\\[]([^】」』＞》〉\\]]{1,40})[】」』＞》〉\\]]\\s*の?\\s*' + W + '(.*)$'), B = new RegExp('^【([^】]{1,40}?)\\s*の\\s*' + W + '\\s*([（(][^）)]*[）)])?】$');
+  const hit = ls.map((l) => {
+    if (RE_ING.test(l) || RE_HOW.test(l)) return { ing: RE_ING.test(l), l };
+    const a = l.match(A), m = a || l.match(B);
+    if (!m) return null;
+    const ing = /^材/.test(m[2]), t = (ing ? '材料' : '作り方') + (m[3] || '').trim();
+    return (ing ? RE_ING : RE_HOW).test(t) ? { ing, l: t, n: m[1].trim(), a: !!a } : null;
+  });
+  const any = hit.some((x) => x && x.ing);
+  let on = false, first = '', name = '';
+  const out = ls.map((l, i) => {
+    const x = hit[i];
+    if (!x) return l;
+    if (x.ing) {
+      // 作り方の前に材料の見出しがもう1つあれば、「たれ」などの小見出し
+      if (on && x.n) return x.a ? '【' + x.n + '】' : l;
+      on = true; first = x.n || ''; return x.l;
+    }
+    if (x.n && any && !on) return l;
+    if (!name && x.n && x.n === first) name = cleanName(x.n);
+    on = false; return x.l;
+  });
+  return { ls: out, name };
+}
 function howLines(ls) {
+  // 動画の時間（0:10 など）はとる
+  ls = ls.map((l) => l.replace(/^[0-9]{1,2}:[0-9]{2}(?:\s+|$)/, '')).filter(Boolean);
   const num = (l) => { const m = l.match(/^(?:手順\s*)?([0-9０-９]{1,2})[.．]?$/); return m ? +m[1].normalize('NFKC') : 0; };
   // 「1」「2」だけの行があれば、次の数字までを1つの手順にまとめる
   const at = []; let want = 1;
   ls.forEach((l, i) => { if (num(l) === want) { at.push(i); want++; } });
-  // 「（1）…」の形なら、次の番号までの続きの文も同じ手順にまとめる
-  const RE_P = /^[（(]\s*([0-9０-９]{1,2})\s*[）)]\s*(?=\S)/, ps = []; let next = 1;
+  // 「（1）…」「1）…」の形なら、次の番号までの続きの文も同じ手順にまとめる
+  const RE_P = /^[（(]?\s*([0-9０-９]{1,2})\s*[）)]\s*(?=\S)/, ps = []; let next = 1;
+  // 番号つきの手順の間にある「画像」と、その下の短い説明文は手順ではない
+  if (ls.filter((l) => RE_P.test(l)).length >= 2) {
+    ls = ls.filter((l, i) => l !== '画像' && !(ls[i - 1] === '画像' && l.length <= 40 && !/[。↓]$/.test(l) && !RE_P.test(l)));
+    // 「今回使用したのは↓」から後ろは、1行にまとめる
+    const u = ls.findIndex((l) => /^(?:今回)?\s*(?:使用した|使った).{0,12}[↓:：]$/.test(l));
+    if (u > 0 && !ls.slice(u).some((l) => RE_P.test(l))) ls = [...ls.slice(0, u), ls.slice(u).join(' ')];
+  }
   ls.forEach((l, i) => { const m = l.match(RE_P); if (m && +m[1].normalize('NFKC') === next) { ps.push(i); next++; } });
   let out;
   if (ps.length >= 2) out = [...ls.slice(0, ps[0]), ...ps.slice(0, -1).map((i, k) => ls.slice(i, ps[k + 1]).join(' ').replace(RE_P, '')), ...ls.slice(ps[ps.length - 1]).map((l) => l.replace(RE_P, ''))];
@@ -361,7 +400,7 @@ function howLines(ls) {
   else out = ls.filter((l) => !num(l)).map(cleanStep);
   return out.map((l) => l.trim()).filter((l) => l && !RE_THANKS.test(l)).join('\n');
 }
-const looksPage = (text) => { const ls = lines(plain(text)); return ls.length > 3 && ls.some((l) => RE_HOW.test(l)) && ls.some((l) => RE_ING.test(l) || RE_SERV.test(l)); };
+const looksPage = (text) => { const ls = plainHeads(lines(plain(text))).ls; return ls.length > 3 && ls.some((l) => RE_HOW.test(l)) && ls.some((l) => RE_ING.test(l) || RE_SERV.test(l)); };
 // 見えない文字や特別な空白をとる
 const plain = (s) => String(s || '').replace(/[\u200B-\u200F\u2028\u2029\u2060\uFEFF\uFE0E\u00AD]/g, '').replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ').replace(/\r\n?/g, '\n');
 // ページの文の中から料理名を探す（わからなければ空）
@@ -382,7 +421,7 @@ function splitPaste(raw, onlyHow) {
   const text = plain(raw), all = lines(text);
   // 【料理名】で始まる、このアプリから送った形の文だけ。記事のページの【材料】【作り方】は下で分ける
   if (all.some((l) => /^【\s*(?:料理名|レシピ名)\s*】/.test(l))) { const m = parseText(text); if (m.length === 1 && (m[0].ing || m[0].how)) return { name: m[0].name, ing: m[0].ing, how: m[0].how, serv: m[0].serv }; }
-  const ls = all.filter((l) => !(findUrl(l) && !noUrl(l)) && !RE_NOISE.test(l));
+  const hd = plainHeads(all.filter((l) => !(findUrl(l) && !noUrl(l)) && !RE_NOISE.test(l))), ls = hd.ls;
   const last = (re, to) => { for (let k = to - 1; k >= 0; k--) if (re.test(ls[k])) return k; return -1; };
   const h = ls.findIndex((l, k) => RE_HOW.test(l) && (last(RE_ING, k) >= 0 || last(RE_SERV, k) >= 0));
   const h2 = h >= 0 ? h : ls.findIndex((l) => RE_HOW.test(l));
@@ -393,14 +432,15 @@ function splitPaste(raw, onlyHow) {
   let ing = h2 < 0 && onlyHow ? [] : ls.slice(Math.max(0, i), to);
   if (i < 0 && h2 >= 0) { const k = ls.findIndex((l, n) => n > h2 && RE_ING.test(l)); if (k >= 0) ing = ls.slice(k); }
   const cut = (x) => { const e = x.findIndex((l, n) => n > 0 && RE_END.test(l)); return e >= 0 ? x.slice(0, e) : x; };
-  if (h2 < 0 || i < 0) ing = cut(ing);
+  // 材料と手順の間に、注意書きやおすすめのレシピがはさまるページもある（クラシルなど）
+  ing = cut(ing).filter((l) => !RE_INGNOISE.test(l));
   let how = h2 >= 0 ? ls.slice(h2 + 1) : onlyHow ? ls : [];
   const e = how.findIndex((l) => RE_ING.test(l) || RE_END.test(l));
   if (e >= 0) how = how.slice(0, e);
   // 「材料1～2人分」のようにくっついているとき
   if (ing.length) { const m = ing[0].match(/^[\s【\[■●◆▼]*(?:材\s*料|食材)[\s】\]]*[:：]?\s*(約?\s*[0-9０-９].*(?:人分|人前|個分|枚分|本分|杯分).*)$/); if (m) ing = ['材料', m[1], ...ing.slice(1)]; }
   const j = joinIng(ing.join('\n'));
-  return { name: pageName(all), ing: j.text, serv: j.serv, how: howLines(how) };
+  return { name: pageName(all) || hd.name, ing: j.text, serv: j.serv, how: howLines(how) };
 }
 // 送る文
 function recipeText(r) {
@@ -1043,7 +1083,7 @@ SCREENS.r = (id) => {
       : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">${r.url ? '元のページで「すべて選択」→「コピー」してから、' : '材料をコピーしてから、'}下のボタンを押してね。</span></div><button class="wht" data-a="pasteIng">コピーした材料・作り方を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
     ${only && ing.length && !ui.buy ? '<button class="wht" data-a="pasteHow">コピーした作り方を貼る</button>' : ''}
     ${st.length ? `<div class="stack"><h2 class="sec">作り方</h2><ol class="how">${st.map((s, i) => `<li>${esc(s)}${pics(i + 1)}</li>`).join('')}</ol></div>` : ''}
-    ${pics('last') ? `<div class="last">${pics('last')}</div>` : ''}
+    ${pics('last') ? `<div class="last${st.length ? ' lastn' : ''}">${pics('last')}</div>` : ''}
     ${r.memo || (r.url && !only) ? `<div class="stack">${r.memo ? `<h2 class="sec">メモ</h2><p class="beige memo">${esc(r.memo)}</p>` : ''}${r.url && !only ? `<p style="font-size:14px">参考ページ：<a href="${link(r.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 4px">${esc(siteName(r.url))}</a></p>` : ''}</div>` : ''}
     <button class="wht" data-a="send">${I.send}友達や家族にレシピを送る</button>
     ${ui.trash ? askBox('ごみ箱に入れますか？<br>30日間は、もとに戻せます。', '入れる', 'trash') : '<button class="link center" style="margin-top:4px" data-a="askTrash">このレシピをごみ箱へ</button>'}</div>`);
