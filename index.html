@@ -68,7 +68,14 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .wrap{display:flex;flex-wrap:wrap;gap:8px}
 .wrap .cat{font-size:14px;padding:0 13px}
 .wrap .cat,.wrap .tag{white-space:normal}
-.cat.sel,.tag.sel{background:#F6CF68!important}
+.cat.sel{color:#3E2F25}
+.tag.sel{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;color:#5A3A22}
+.picked .tag:not(.sel):not(.add){color:#7D6A57}
+.swrow{width:100%;min-height:58px;padding:12px 16px;display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;line-height:1.5}
+.swrow span{flex:1}
+.sw{width:52px;height:30px;border-radius:15px;background:#D9CDBD;position:relative;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#FFFDF9}
+.sw.on{background:#6B5646}.sw.on::after{left:25px}
 .cat.add,.tag.add{border:0;background:#FBEBC0}
 .list{padding:14px 16px calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .rc{display:flex;height:136px;background:#FFF;border:1px solid #EFE4D5;border-radius:16px;overflow:hidden}
@@ -189,23 +196,38 @@ function siteName(url) {
 }
 const showName = (r) => r.name || (r.url ? '名前なし（' + siteName(r.url) + '）' : '名前なし');
 // サイトが付ける飾り（「｜クラシル」など）をとる
-const cleanName = (s) => noUrl(s).replace(/\s*[|｜]\s*[^|｜]*$/, '').replace(/^[・●■◆\-*\s]+/, '').trim().slice(0, 60);
+const cleanName = (s) => noUrl(s)
+  .replace(/\s*【(?:クックパッド|クラシル|デリッシュキッチン|楽天レシピ|Nadia|味の素パーク)[^】]*】.*$/, '').replace(/\s+(?:by|BY)\s+\S.*$/, '')
+  .replace(/\s*[|｜]\s*[^|｜]*$/, '').replace(/\s+-\s+YouTube$/, '')
+  .replace(/(.)(?:の|\s)*(?:簡単|人気)?(?:レシピ(?:動画)?|作り方|つくり方)\s*[・／\/&＆と]\s*(?:レシピ(?:動画)?|作り方|つくり方)$/, '$1').replace(/^[・●■◆\-*\s]+/, '').trim().slice(0, 60);
 
-// ----- 表記をそろえる -----
-const TIDY = [
-  [/醤油|醬油|しょう油|正油|ショウユ/g, 'しょうゆ'], [/味醂|ミリン/g, 'みりん'], [/料理酒|お酒/g, '酒'], [/さとう(?!きび)/g, '砂糖'], [/お酢/g, '酢'],
-  [/人参|ニンジン/g, 'にんじん'], [/玉葱|玉ネギ|たまねぎ|タマネギ/g, '玉ねぎ'], [/長葱|長ネギ/g, '長ねぎ'], [/牛蒡|ゴボウ/g, 'ごぼう'],
-  [/大蒜|ニンニク/g, 'にんにく'], [/生姜|ショウガ/g, 'しょうが'], [/胡麻/g, 'ごま'], [/椎茸|シイタケ/g, 'しいたけ'],
-  [/胡椒|コショウ/g, 'こしょう'], [/じゃが芋|ジャガイモ|ジャガ芋/g, 'じゃがいも'], [/茄子/g, 'なす'], [/玉子(?!豆腐)/g, '卵'],
-  [/大匙/g, '大さじ'], [/小匙/g, '小さじ']
-];
+// ----- 言葉のそろえ方 -----
+// forms の1つ目は、かごや検索で「同じもの」と見なすための代表。use は実際に使う書き方（空なら、そろえない）
+const DEF_WORDS = ['しょうゆ 醤油 しょう油 正油', 'みりん 味醂 ミリン', '酒 料理酒 お酒', '砂糖 さとう', '酢 お酢', 'にんじん 人参 ニンジン', '玉ねぎ 玉葱 たまねぎ タマネギ 玉ネギ', '長ねぎ 長葱 長ネギ', 'じゃがいも じゃが芋 ジャガイモ', 'ごぼう 牛蒡 ゴボウ', 'なす 茄子 ナス', 'にんにく 大蒜 ニンニク', 'しょうが 生姜 ショウガ', 'しいたけ 椎茸 シイタケ', 'ごま 胡麻 ゴマ', 'こしょう 胡椒 コショウ', '卵 玉子 たまご', '大さじ 大匙', '小さじ 小匙']
+  .map((s, i) => { const forms = s.split(' '); return { id: 'w' + (i + 1), forms, use: forms[0] }; });
+const KEEP = ['玉子豆腐', 'たまご豆腐', 'さとうきび', 'ジャガイモでんぷん'];
+let wordRe = null, wordMap = new Map();
+function setWords(list) {
+  wordMap = new Map();
+  for (const g of list) for (const f of g.forms) if (f && !wordMap.has(f)) wordMap.set(f, g);
+  const all = [...KEEP, ...wordMap.keys()].sort((x, y) => y.length - x.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  wordRe = new RegExp(all.join('|'), 'g');
+}
+setWords(DEF_WORDS);
+const isC = (re, c) => !!c && re.test(c);
+// 短い言葉は、別の言葉の一部（日本酒の「酒」、バナナスの「ナス」など）なら変えない
+function alone(f, p, n) {
+  for (const [re, len] of [[/^[一-龠々]+$/, 1], [/^[ぁ-んー]+$/, 2], [/^[ァ-ヶー]+$/, 2]]) if (f.length <= len && re.test(f)) return !isC(re, p) && !isC(re, n);
+  return true;
+}
+const swapWords = (s, to) => String(s || '').replace(/醬/g, '醤').replace(wordRe, (f, i, whole) => { const g = wordMap.get(f); return g && alone(f, whole[i - 1], whole[i + f.length]) ? to(g, f) : f; });
 function tidy(s) {
   const found = [];
-  for (const [re, to] of TIDY) s = s.replace(re, (m) => { const t = m + '→' + to; if (!found.includes(t)) found.push(t); return to; });
-  return { text: s, found };
+  const text = swapWords(s, (g, f) => { if (!g.use || g.use === f) return f; const t = f + '→' + g.use; if (!found.includes(t)) found.push(t); return g.use; });
+  return { text, found };
 }
 // 検索用：カタカナ・ひらがな、大文字・小文字のちがいを気にしない
-const fold = (s) => tidy(String(s || '').normalize('NFKC')).text.toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, '');
+const fold = (s) => swapWords(String(s || '').normalize('NFKC'), (g) => g.forms[0]).toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, '');
 
 // ----- 材料 -----
 const NUM = '[0-9０-９½¼¾⅓⅔]';
@@ -231,6 +253,7 @@ function joinIng(text) {
   for (const l of lines(text)) {
     const h = l.match(/^[【\[■●]*\s*材料\s*[】\]]?\s*(?:[（(【]?\s*([^）)】]*)[）)】]?)?$/);
     if (h) { if (h[1]) serv = h[1]; continue; }
+    if (/^[（(]?\s*約?\s*[0-9０-９][0-9０-９～〜~\-]*\s*(?:人分|人前)\s*[）)]?$/.test(l)) { if (!serv) serv = l.replace(/[（()）\s]/g, ''); continue; }
     const p = out[out.length - 1];
     if (RE_AMT.test(l) && !splitIng(l.replace(/^約/, '')).amount.length && p && !splitIng(p).amount && !isHead(p)) out[out.length - 1] = p + ' ' + l;
     else if (new RegExp('^' + AMT + '[^\\s　]*$').test(l) && p && !splitIng(p).amount && !isHead(p)) out[out.length - 1] = p + ' ' + l;
@@ -292,6 +315,21 @@ function parseText(text) {
   }
   return out;
 }
+// レシピのページからコピーした文を、材料と作り方に分ける
+function splitPaste(text, onlyHow) {
+  const m = parseText(text);
+  if (RE_M1.test(lines(text).find((l) => RE_M1.test(l)) || '') && m.length === 1) return { ing: m[0].ing, how: m[0].how, serv: m[0].serv };
+  let ls = lines(text).filter((l) => !(findUrl(l) && !noUrl(l)));
+  const isHow = (l) => /^[【\[■●◆▼\s]*(?:作り方|つくり方|作りかた|手順)[】\]\s]*[:：]?$/.test(l);
+  const isIng = (l) => /^[【\[■●◆▼\s]*材料[】\]\s]*(?:[（(【].*)?[:：]?$/.test(l);
+  const h = ls.findIndex(isHow), i = ls.findIndex(isIng);
+  let how = h >= 0 ? ls.slice(h + 1) : onlyHow ? ls : [];
+  const end = how.findIndex((l) => isIng(l) || /^[【\[■●◆▼\s]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある)/.test(l));
+  if (end >= 0) how = how.slice(0, end);
+  let ing = h < 0 ? (onlyHow ? [] : ls.slice(Math.max(0, i))) : i > h ? ls.slice(i) : ls.slice(Math.max(0, i), h);
+  const j = joinIng(ing.join('\n'));
+  return { ing: j.text, serv: j.serv, how: how.filter((l) => !/^[0-9０-９]{1,2}$/.test(l)).map(cleanStep).filter(Boolean).join('\n') };
+}
 // 送る文
 function recipeText(r) {
   const p = ['【料理名】' + showName(r)];
@@ -346,6 +384,7 @@ const DEF = {
   title: 'ごはんどうしよ',
   cats: ['肉料理', '魚料理', '野菜料理', 'ごはん・麺', 'デザート'].map((name, i) => ({ id: 'c' + (i + 1), name, color: i })),
   tags: ['ホットクック', '炊飯器', 'ホットプレート', '作り置き'].map((name, i) => ({ id: 't' + (i + 1), name })),
+  words: { auto: true, list: DEF_WORDS },
   kago: { recipes: [], items: [] },
   bk: { lastAt: 0, changes: 0, dirty: false, next: 5, days: 0, lastDay: '', tidy: false, memo: '' },
   flags: { howto: 0, knows: false, installed: false, askedInstall: false, msg: 'これ美味しかったから作ってみてー' }
@@ -354,6 +393,7 @@ let R = [], K = {};
 async function loadAll() {
   R = await dbAll('recipes');
   for (const k of Object.keys(DEF)) { const v = await dbGet('kv', k); K[k] = v === undefined ? structuredCloneSafe(DEF[k]) : (v && typeof v === 'object' && !Array.isArray(v) ? { ...structuredCloneSafe(DEF[k]), ...v } : v); }
+  setWords(K.words.list);
   try { rev = localStorage.getItem('gohandoushiyo-rev') || rev; } catch {}
 }
 const structuredCloneSafe = (o) => JSON.parse(JSON.stringify(o));
@@ -361,6 +401,7 @@ const live = () => R.filter((r) => !r.deletedAt).sort((a, b) => b.createdAt - a.
 const byId = (id) => R.find((r) => r.id === id);
 const catOf = (r) => K.cats.find((c) => c.id === r.cat);
 const catBg = (c) => c ? COLORS[c.color % 10][2] : '#F3EBDF';
+const catSel = (c) => `background:${c ? COLORS[c.color % 10][1] : '#E3D0B5'};border-color:${c ? COLORS[c.color % 10][1] : '#E3D0B5'}`;
 const tagsOf = (r) => K.tags.filter((t) => (r.tags || []).includes(t.id));
 
 async function safe(fn) {
@@ -567,8 +608,8 @@ SCREENS.list = () => {
   put(`<div class="top"><div class="ttl"><h1>${esc(K.title || DEF.title)} <span class="sub" id="cnt" style="font-family:'Kosugi Maru',sans-serif;font-weight:400;white-space:nowrap"></span></h1>
     <span style="display:flex;gap:2px;flex:none">${kagoBtn()}<button class="ico" data-a="go" data-v="/settings" aria-label="設定">${I.set}</button></span></div>
     <div style="display:flex;gap:8px"><input class="in search" type="search" aria-label="レシピを検索" placeholder="料理名・材料でさがす" value="${esc(F.q)}" data-i="q"><button class="round" data-a="flike" aria-label="作りたいレシピだけ見る" aria-pressed="${F.like}">${I.heart(F.like)}</button></div>
-    <div class="scroll" id="cb" role="group" aria-label="カテゴリ">${[{ id: '', name: 'すべて' }, ...K.cats, { id: '-', name: '未分類' }].map((c) => `<button class="cat${F.cat === c.id ? ' sel' : ''}" aria-pressed="${F.cat === c.id}" style="background:${c.id === '' ? '#FFF' : catBg(c.id === '-' ? null : c)}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
-    ${K.tags.length ? `<div class="scroll" id="tb" role="group" aria-label="タグ">${K.tags.map((t) => `<button class="tag${F.tag === t.id ? ' sel' : ''}" aria-pressed="${F.tag === t.id}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}</div>` : ''}</div>
+    <div class="scroll" id="cb" role="group" aria-label="カテゴリ">${[{ id: '', name: 'すべて' }, ...K.cats, { id: '-', name: '未分類' }].map((c) => `<button class="cat${F.cat === c.id ? ' sel' : ''}" aria-pressed="${F.cat === c.id}" style="${F.cat === c.id ? catSel(c.color === undefined ? null : c) : 'background:' + (c.id === '' ? '#FFF' : catBg(c.id === '-' ? null : c))}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    ${K.tags.length ? `<div class="scroll${F.tag ? ' picked' : ''}" id="tb" role="group" aria-label="タグ">${K.tags.map((t) => `<button class="tag${F.tag === t.id ? ' sel' : ''}" aria-pressed="${F.tag === t.id}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}</div>` : ''}</div>
     <div class="list" id="list"></div><button class="fab" data-a="add" aria-label="レシピを追加">${I.plus}</button>`);
   listBody();
   const keepBars = () => { F.cx = $('#cb').scrollLeft; F.tx = $('#tb') ? $('#tb').scrollLeft : 0; };
@@ -678,6 +719,7 @@ SCREENS.new = () => {
   acts.more = () => { form.full = true; swap('/full'); };
   acts.paste = async () => {
     const t = await readClip();
+    if (t === false) return;
     const u = findUrl(t);
     if (!u) { toast(t === null ? 'リンクの欄を長押しして「貼り付け」を選んでね' : 'コピーした中に、リンクがありません'); if (t === null) $('#lk').focus(); return; }
     if (d.url && d.url !== u && !await ask({ title: 'リンクを入れかえますか？', text: '今入っているリンクは消えます。', yes: '入れかえる' })) return;
@@ -689,12 +731,23 @@ SCREENS.new = () => {
   acts.impClose = () => { ui.open = false; redraw(); };
   acts.impText = (_, el) => { ui.txt = el.value; };
   const look = () => { ui.found = parseText(ui.txt); ui.ng = !ui.found.length; redraw(); };
-  acts.impPaste = async () => { const t = await readClip(); if (t) ui.txt = t; ui.hand = true; if (t || ui.txt) look(); else redraw(); };
+  acts.impPaste = async () => { const t = await readClip(); if (t === false) return; if (t) ui.txt = t; ui.hand = true; if (t || ui.txt) look(); else redraw(); };
   acts.impLook = () => { if (String(ui.txt).trim()) look(); else toast('文章を貼ってね'); };
   acts.impAgain = () => { ui.found = null; ui.ng = false; redraw(); };
   acts.impGo = () => importAll(ui.found);
 };
-const readClip = async () => { try { return await navigator.clipboard.readText(); } catch { return null; } };
+// コピーした文を読む。スマホに「許可しますか？」と聞かれる前に、やさしく説明する
+// 返事：文 / null（読めなかった）/ false（やめた）
+async function readClip() {
+  let state = '';
+  try { state = (await navigator.permissions.query({ name: 'clipboard-read' })).state; } catch {}
+  if (isIOS ? !K.flags.clip : state === 'prompt') {
+    const text = isIOS ? 'このあと、小さく「ペースト」と出たら、それを押してね。コピーした文は、このスマホの中だけで使います。' : 'このあと、スマホから「許可しますか？」と聞かれます。「許可する」を押してね。コピーした文は、このスマホの中だけで使います。';
+    if (!await ask({ title: 'コピーした文を貼りますね', text, yes: 'オッケー！' })) return false;
+    if (isIOS) { K.flags.clip = true; setK('flags'); }
+  }
+  try { return await navigator.clipboard.readText(); } catch { return null; }
+}
 function importBox() {
   const f = ui.found && ui.found.length ? ui.found : null;
   let s = '<div class="beige stack" style="gap:12px"><p style="font-size:13px">LINEでもらったレシピや、料理名とリンクが並んだ文を貼ってね。いくつもまとめて入れられます。</p>';
@@ -729,8 +782,8 @@ SCREENS.full = () => {
   put(head('くわしく書く', 'やめる', '/') + `<div class="body">
     <div class="stack"><span class="lab">写真（3枚まで）</span>${photoSlots(d, true)}<p class="sub">2・3枚目は、選んだ手順のすぐ下に出ます</p></div>
     <div style="display:flex;gap:12px"><div class="stack" style="flex:1;min-width:0"><label class="lab" for="nm">料理名</label><input class="in" id="nm" value="${esc(d.name)}" data-i="f" data-v="name"></div><div class="stack" style="width:96px"><label class="lab" for="sv">何人分</label><input class="in" id="sv" value="${esc(d.serv)}" data-i="f" data-v="serv"></div></div>
-    <div class="stack"><span class="lab">カテゴリ（1つ）</span><div class="wrap">${K.cats.map((c) => `<button class="cat${d.cat === c.id ? ' sel' : ''}" aria-pressed="${d.cat === c.id}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}<button class="cat add" data-a="addC">＋ 追加</button></div></div>
-    <div class="stack"><span class="lab">タグ（いくつでも）</span><div class="wrap">${K.tags.map((t) => `<button class="tag${d.tags.includes(t.id) ? ' sel' : ''}" aria-pressed="${d.tags.includes(t.id)}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}<button class="tag add" data-a="addT">＋ 追加</button></div></div>
+    <div class="stack"><span class="lab">カテゴリ（1つ）</span><div class="wrap">${K.cats.map((c) => `<button class="cat${d.cat === c.id ? ' sel' : ''}" aria-pressed="${d.cat === c.id}"${d.cat === c.id ? ` style="${catSel(c)}"` : ''} data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}<button class="cat add" data-a="addC">＋ 追加</button></div></div>
+    <div class="stack"><span class="lab">タグ（いくつでも）</span><div class="wrap${d.tags.length ? ' picked' : ''}">${K.tags.map((t) => `<button class="tag${d.tags.includes(t.id) ? ' sel' : ''}" aria-pressed="${d.tags.includes(t.id)}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}<button class="tag add" data-a="addT">＋ 追加</button></div></div>
     <div class="stack"><label class="lab" for="ing">材料</label><textarea class="in" id="ing" rows="6" placeholder="1行に1つずつ" data-i="f" data-v="ing">${esc(d.ing)}</textarea></div>
     <div class="stack"><label class="lab" for="how">作り方</label><textarea class="in" id="how" rows="5" placeholder="1行に1手順ずつ" data-i="f" data-v="how" data-c="how">${esc(d.how)}</textarea>
       <button class="mini" style="align-self:flex-start" data-a="tidy">${ui.before ? 'もとに戻す' : '表記をそろえてみる'}</button><p class="sub" aria-live="polite">${esc(ui.note || TIDY_NOTE)}</p></div>
@@ -826,7 +879,8 @@ SCREENS.r = (id) => {
     <div class="stack"><div style="display:flex;align-items:center;justify-content:space-between;min-height:44px"><h2 class="sec">材料${r.serv && ing.length ? `<span style="font-family:'Kosugi Maru',sans-serif;font-weight:400;font-size:14px;margin-left:8px">${esc(r.serv)}</span>` : ''}</h2>${ing.length ? `<button class="mini${ui.buy ? ' on' : ''}" data-a="buy" aria-pressed="${!!ui.buy}">${ui.buy ? 'とじる' : '買うものを選ぶ'}</button>` : ''}</div>
       ${ing.length ? `<div class="card">${items.map((x) => x.hd ? `<div class="li hd">${esc(x.l)}</div>` : `<${ui.buy ? 'label' : 'div'} class="li">${ui.buy ? `<input type="checkbox" data-c="chk" data-v="${x.i}"${ui.on[x.i] ? ' checked' : ''}>` : ''}<span class="n">${esc(x.name)}</span><span class="a">${esc(x.amount)}</span></${ui.buy ? 'label' : 'div'}>`).join('')}</div>
         ${ui.buy ? `<button class="pri" data-a="put">${n ? n + '品をかごに入れる' : 'かごに入れる'}</button><p class="sub" style="text-align:center" aria-live="polite">${esc(ui.note || (n ? '' : '買うものにチェックをつけてね'))}</p>` : ''}`
-      : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">買い物リストを作りたいときに入れてね。</span></div><button class="wht" data-a="pasteIng">コピーした材料を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
+      : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">買い物リストを作りたいときに入れてね。</span></div><button class="wht" data-a="pasteIng">コピーした材料・作り方を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
+    ${only && ing.length && !ui.buy ? '<button class="wht" data-a="pasteHow">コピーした作り方を貼る</button>' : ''}
     ${st.length ? `<div class="stack"><h2 class="sec">作り方</h2><ol class="how">${st.map((s, i) => `<li>${esc(s)}${pics(i + 1)}</li>`).join('')}</ol></div>` : ''}
     ${pics('last') ? `<div class="last">${pics('last')}</div>` : ''}
     ${r.memo || (r.url && !only) ? `<div class="stack">${r.memo ? `<h2 class="sec">メモ</h2><p class="beige memo">${esc(r.memo)}</p>` : ''}${r.url && !only ? `<p style="font-size:14px">参考ページ：<a href="${link(r.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 4px">${esc(siteName(r.url))}</a></p>` : ''}</div>` : ''}
@@ -856,16 +910,22 @@ SCREENS.r = (id) => {
     if (!await setK('kago')) return;
     ui.on = {}; ui.note = add ? add + '品をかごに入れました' : 'もうかごに入っています'; redraw();
   };
-  acts.pasteIng = async () => {
-    let t = await readClip();
-    if (t === null) { openEdit(id, 'ing'); toast('材料の欄を長押しして「貼り付け」を選んでね', 4000); return; }
-    if (!t.trim()) return toast('コピーした材料がありません');
-    const p = parseText(t), one = p.length === 1 && p[0].ing ? p[0] : null, j = joinIng(t);
-    const text = one ? one.ing : j.text, serv = r.serv || (one ? one.serv : j.serv);
-    if (!lines(text).length || (findUrl(text) && lines(text).length === 1)) return toast('コピーした中に、材料がなさそうです');
-    const ls = lines(text);
-    if (await ask({ title: 'この材料を入れますか？', html: `<div class="card" style="max-height:42vh;overflow:auto">${ls.map((l) => `<div class="li">${esc(l)}</div>`).join('')}</div>`, yes: '入れる' })) { if (await putRecipes([{ ...byId(id), ing: text, serv, updatedAt: Date.now() }], 1)) { redraw(); toast('材料を入れました'); remind(); } }
+  const paste = async (onlyHow) => {
+    const t = await readClip();
+    if (t === false) return;
+    if (t === null) { await openEdit(id, onlyHow ? 'how' : 'ing'); toast((onlyHow ? '作り方' : '材料') + 'の欄を長押しして「貼り付け」を選んでね', 4000); return; }
+    if (!t.trim()) return toast('コピーした文がありません。元のページでコピーしてきてね');
+    const p = splitPaste(t, onlyHow), now = byId(id), o = {}, fixed = [];
+    if (!onlyHow && p.ing) { o.ing = p.ing; if (!now.serv && p.serv) o.serv = p.serv; }
+    if (p.how && !lines(now.how).length) o.how = p.how;
+    if (!o.ing && !o.how) return toast('コピーした中に、' + (onlyHow ? '作り方' : '材料') + 'がなさそうです');
+    if (K.words.auto) for (const k of ['ing', 'how']) if (o[k]) { const x = tidy(o[k]); o[k] = x.text; x.found.forEach((f) => { if (!fixed.includes(f)) fixed.push(f); }); }
+    const box = (name, ls) => `<div><b class="zen">${name}</b><div class="card" style="margin-top:6px">${ls.map((l) => `<div class="li">${esc(l)}</div>`).join('')}</div></div>`;
+    if (!await ask({ title: 'この内容を入れますか？', html: `<div class="stack" style="max-height:48vh;overflow:auto;gap:12px">${o.ing ? box('材料', lines(o.ing)) : ''}${o.how ? box('作り方', steps(o.how).map((x, i) => (i + 1) + '. ' + x)) : ''}</div>${fixed.length ? `<p class="sub">書き方をそろえました：${esc(fixed.join('、'))}</p>` : ''}`, yes: '入れる' })) return;
+    if (await putRecipes([{ ...now, ...o, updatedAt: Date.now() }], 1)) { redraw(); toast((o.ing && o.how ? '材料と作り方' : o.ing ? '材料' : '作り方') + 'を入れました'); remind(); }
   };
+  acts.pasteIng = () => paste(false);
+  acts.pasteHow = () => paste(true);
   acts.send = () => go('/share/' + id);
 };
 
@@ -955,7 +1015,7 @@ const setRow = (v, t, s) => `<button class="set" data-a="go" data-v="${v}"><span
 SCREENS.settings = () => {
   const g = R.filter((r) => r.deletedAt).length;
   put(head('設定', '一覧', '/') + `<div class="body"><div class="stack"><label class="zen" for="ttl" style="font-size:17px">題名</label><input class="in" id="ttl" value="${esc(K.title)}" placeholder="${DEF.title}" data-i="ttl"><p class="sub">一覧のいちばん上に出る名前です。好きな名前に変えられます。ホーム画面のアイコンの名前は変わりません。</p></div>
-    <div class="card">${setRow('/bunrui', 'カテゴリとタグ', '追加、名前の変更、並べ替え')}${setRow('/backup', 'バックアップ', K.bk.lastAt ? '前回　' + timeText(K.bk.lastAt) : 'まだ保存していません')}${setRow('/gomi', 'ごみ箱', g + '件')}${setRow('/howto', 'レシピの入れ方', '共有やリンクから、かんたんに入れる方法')}${needInstall() ? setRow('/install', 'ホーム画面に追加する方法', 'アイコンからすぐ開けるようになります') : ''}</div></div>`);
+    <div class="card">${setRow('/bunrui', 'カテゴリとタグ', '追加、名前の変更、並べ替え')}${setRow('/words', '言葉のそろえ方', '「しょうゆ」「醤油」など、書き方を選べます')}${setRow('/backup', 'バックアップ', K.bk.lastAt ? '前回　' + timeText(K.bk.lastAt) : 'まだ保存していません')}${setRow('/gomi', 'ごみ箱', g + '件')}${setRow('/howto', 'レシピの入れ方', '共有やリンクから、かんたんに入れる方法')}${needInstall() ? setRow('/install', 'ホーム画面に追加する方法', 'アイコンからすぐ開けるようになります') : ''}</div></div>`);
   let t = 0;
   const save = () => { clearTimeout(t); t = 0; setK('title'); };
   acts.ttl = (_, el) => { K.title = el.value.trim().slice(0, 30); clearTimeout(t); t = setTimeout(save, 400); };
@@ -1012,13 +1072,56 @@ SCREENS.bunrui = () => {
   acts.add = async () => { if (await addKind(m)) redraw(); };
 };
 
+// ===== 言葉のそろえ方 =====
+SCREENS.words = () => {
+  const w = K.words;
+  put(head('言葉のそろえ方', '設定', '/settings') + `<div class="body" style="gap:16px"><button class="card swrow" role="switch" aria-checked="${w.auto}" data-a="auto"><span>材料を貼るとき、自動でそろえる</span><i class="sw${w.auto ? ' on' : ''}"></i></button>
+    <p class="sub">さわると、使いたい書き方を選べます。かごの中では、書き方がちがっても同じ材料は1つにまとまります。</p>
+    <div class="card" style="padding:2px 16px">${w.list.map((g) => {
+    const name = esc(g.use || g.forms[0]);
+    if (ui.w !== g.id) return `<button class="set" data-a="open" data-v="${g.id}"><span>${name}<small>${esc(g.forms.filter((f) => f !== (g.use || g.forms[0])).join('、'))}${g.use ? '' : '（そろえない）'}</small></span>${I.next}</button>`;
+    return `<div class="set" style="display:block;padding:0 0 12px"><button data-a="open" data-v="" style="width:100%;min-height:52px;text-align:left;font-size:16px">${name}</button><div class="wrap picked">${g.forms.map((f, i) => `<button class="tag${g.use === f ? ' sel' : ''}" aria-pressed="${g.use === f}" data-a="use" data-v="${i}">${esc(f)}</button>`).join('')}<button class="tag${g.use ? '' : ' sel'}" aria-pressed="${!g.use}" data-a="use" data-v="-1">そろえない</button></div>
+      <div style="display:flex;justify-content:space-between;margin:6px -8px 0"><button class="link" data-a="form">書き方を足す</button>${g.own ? '<button class="link" data-a="askDel">この言葉を消す</button>' : ''}</div>${ui.ask ? askBox('「' + name + '」を消しますか？ レシピの文は変わりません。', '消す', 'del') : ''}</div>`;
+  }).join('')}</div><button style="height:52px;border-radius:14px;background:#FBEBC0" data-a="add">＋ 言葉を追加</button></div>`);
+  const save = async (o) => { K.words = { ...K.words, ...o }; setWords(K.words.list); K.bk.dirty = true; await safe(() => dbWrite([['kv', 'words', K.words], ['kv', 'bk', K.bk]])); redraw(); };
+  const edit = (f) => save({ list: w.list.map((g) => g.id === ui.w ? { ...g, ...f(g) } : g) });
+  // 使えない言葉をはぶく（ほかで使っているもの、ひらがな・カタカナ1文字だけのもの）
+  const clean = (t) => [...new Set(t.split(/[、,，\s]+/).map((x) => x.trim().slice(0, 20)).filter(Boolean))].filter((x) => {
+    const g = w.list.find((y) => y.forms.includes(x));
+    if (g) { toast('「' + x + '」は、もう「' + (g.use || g.forms[0]) + '」の中にあります', 4000); return false; }
+    if (/^[ぁ-んァ-ヶー]$/.test(x)) { toast('1文字だけの言葉は入れられません'); return false; }
+    return true;
+  });
+  const typed = async (title, fields) => {
+    const v = fields.map(() => '');
+    const p = ask({ title, html: fields.map(([l, h], i) => `<div class="stack"><label class="lab" for="wf${i}">${l}</label><input class="in" id="wf${i}" maxlength="80" placeholder="${h}"></div>`).join(''), yes: '追加する' });
+    fields.forEach((_, i) => { const el = $('#wf' + i); el.oninput = () => { v[i] = el.value; }; });
+    setTimeout(() => $('#wf0') && $('#wf0').focus(), 30);
+    return (await p) ? v : null;
+  };
+  acts.auto = () => save({ auto: !w.auto });
+  acts.open = (id) => { ui.w = id; ui.ask = null; redraw(); };
+  acts.use = (i) => edit((g) => ({ use: +i < 0 ? '' : g.forms[+i] }));
+  acts.form = async () => { const v = await typed('書き方を足す', [['まとめたい書き方', '例：しょーゆ']]); const f = v && clean(v[0]); if (f && f.length) edit((g) => ({ forms: [...g.forms, ...f] })); };
+  acts.askDel = () => { ui.ask = 1; redraw(); };
+  acts.del = () => { const id = ui.w; ui.w = ''; ui.ask = null; save({ list: w.list.filter((g) => g.id !== id) }); };
+  acts.add = async () => {
+    const v = await typed('言葉を追加', [['使いたい書き方', '例：ピーマン'], ['まとめたい書き方（「、」で区切る）', '例：ぴーまん、青ピーマン']]);
+    if (!v) return;
+    const a = clean(v[0]), b = clean(v[1]).filter((x) => !a.includes(x));
+    if (!a.length || !b.length) { if (!v[0].trim() || !v[1].trim()) toast('両方の欄に書いてね'); return; }
+    const g = { id: 'w' + newId(), forms: [a[0], ...a.slice(1), ...b], use: a[0], own: true };
+    ui.w = g.id; save({ list: [...w.list, g] });
+  };
+};
+
 // ===== 11 バックアップ =====
 const bkName = () => { const d = new Date(); return ((K.title || DEF.title).replace(/[\\/:*?"<>|#%&{}$!'@+`=\s]+/g, ' ').trim().replace(/^\.+/, '') || DEF.title) + '_' + dayKey() + '_' + p2(d.getHours()) + p2(d.getMinutes()); };
 const b64 = (buf) => new Promise((ok, ng) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => ng(f.error); f.readAsDataURL(new Blob([buf])); });
 const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
 async function makeBackup() { // 1行に1つずつ入れる（写真が多くても重くなりにくい）
   const list = live(), at = Date.now();
-  const parts = [JSON.stringify({ app: DB, v: 1, at, title: K.title, cats: K.cats, tags: K.tags, count: list.length }) + '\n'];
+  const parts = [JSON.stringify({ app: DB, v: 1, at, title: K.title, cats: K.cats, tags: K.tags, words: K.words, count: list.length }) + '\n'];
   for (const r of list) {
     parts.push(JSON.stringify({ r }) + '\n');
     for (const p of r.photos || []) { const x = await dbGet('photos', p.id); if (x) parts.push(new Blob([JSON.stringify({ p: p.id, type: x.type, data: await b64(x.data) }) + '\n'])); }
@@ -1074,7 +1177,7 @@ async function readBackup(file) {
 async function restore(b) {
   const fresh = !R.length, h = b.head, map = {}, ops = [];
   let cats = K.cats, tags = K.tags;
-  if (fresh) { cats = h.cats; tags = h.tags || []; if (h.title) { K.title = h.title; ops.push(['kv', 'title', K.title]); } }
+  if (fresh) { cats = h.cats; tags = h.tags || []; if (h.title) { K.title = h.title; ops.push(['kv', 'title', K.title]); } if (h.words && Array.isArray(h.words.list) && h.words.list.every((g) => Array.isArray(g.forms) && g.forms.length)) { K.words = h.words; setWords(K.words.list); ops.push(['kv', 'words', K.words]); } }
   else {
     cats = [...cats]; tags = [...tags];
     const used = new Set(b.recipes.flatMap((r) => [r.cat, ...(r.tags || [])]));
@@ -1161,7 +1264,8 @@ SCREENS.howto = (auto) => {
   put((auto ? '<div class="head"><span class="side"></span><h1>レシピの入れ方</h1><span class="side"></span></div>' : head('レシピの入れ方', '設定', '/settings')) + `<div class="body" style="flex:1;padding-top:24px"><ol class="steps">${isIOS
     ? step(1, 'レシピのページのリンクをコピー', '共有ボタンを押して「コピー」を選びます', `<span class="ring">${I.safari}</span>${I.arrow}<span class="pill zen">コピー</span>`) + step(2, '「ごはんどうしよ」で「貼る」を押す', '右下の＋を押すと出てきます。「ペースト」と出たら、それも押してね', fd + '<span class="bt zen">貼る</span>') + last
     : step(1, 'レシピのページで「共有」を押す', 'Chromeなら、右上の点が3つのボタンの中です', `<span class="ring">${I.dots}</span>${I.arrow}<span class="pill zen">${I.share}共有</span>`) + step(2, '「ごはんどうしよ」を選ぶ', '見あたらないときは「もっと見る」の中へ', ap + '<span class="ap"><img src="icon-192.png" alt="">ごはんどうしよ</span>' + ap + ap) + last}</ol>
-    <div class="stack" style="margin-top:auto;padding-top:10px">${auto ? '<p class="sub" style="text-align:center">この説明は3回まで出ます。設定からも見られます。</p>' : ''}<button class="pri" data-a="ok">わかった</button></div></div>`);
+    <div class="beige stack" style="gap:14px"><h2 style="font-size:16px">もっとくわしく入れたいときは</h2><div><b class="zen">材料・作り方</b><br><span style="font-size:14px">元のページで文字をコピーして、レシピの画面の「コピーした材料・作り方を貼る」を押してね</span></div><div><b class="zen">写真</b><br><span style="font-size:14px">先にスクショを撮っておいて、登録の画面の「写真を選ぶ」から入れてね</span></div></div>
+    <div class="stack" style="margin-top:auto;padding-top:10px">${auto ? '<p class="sub" style="text-align:center">この説明は3回まで出ます。設定からも見られます。</p>' : ''}<button class="pri" data-a="ok">オッケー！</button></div></div>`);
   acts.ok = () => goBack(auto ? '/' : '/settings');
 };
 
@@ -1231,7 +1335,7 @@ async function welcome() { // 開いたときのお知らせは、1つずつ
     if (x) { startForm(x); return go(x.full || x.rid ? '/full' : '/new'); }
   }
   if (standalone && !K.flags.knows && K.flags.howto < 3) { K.flags.howto++; setK('flags'); return go('/howto/auto'); }
-  if (K.bk.tidy) { await ask({ title: '古いバックアップの整理', text: 'いちばん新しいものと、それより前の日のものを1つ残してね。ほかの古いものは消しても大丈夫です。', yes: 'わかった', no: null }); K.bk.tidy = false; setK('bk'); }
+  if (K.bk.tidy) { await ask({ title: '古いバックアップの整理', text: 'いちばん新しいものと、それより前の日のものを1つ残してね。ほかの古いものは消しても大丈夫です。', yes: 'オッケー！', no: null }); K.bk.tidy = false; setK('bk'); }
   askInstall();
 }
 // 別の画面（Chromeとアイコン）で変わっていたら読み直す
