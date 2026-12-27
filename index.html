@@ -54,7 +54,7 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .found{text-align:right;margin:-4px 4px -4px}
 .two{height:46px;border-radius:23px;border:1px solid #E3D5C2;background:#FFF;font-size:15px;padding:0 8px}
 .two.y{border:0;background:#F6CF68;color:#4F3E31}
-.two.pink{background:#F6DDD6;border-color:#F6DDD6}
+.two.pink{background:#E3D0B5;border-color:#E3D0B5}
 .ask{padding:15px;border-radius:16px;background:#F8F1E6}
 /* 一覧 */
 .top{padding:12px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #EFE4D5;background:#FFFDF9}
@@ -167,6 +167,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:12px 20px;border-radius:24px;background:#E6F3ED;border:0;color:#4F3E31;font-size:14px;text-align:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.num2{padding-left:24px;margin:2px 0;font-size:14px}
 
 </style>
 </head>
@@ -176,7 +177,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2026-12-27 18:48';
+const VERSION = '2026-12-27 19:44';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -347,9 +348,20 @@ function howLines(ls) {
 const looksPage = (text) => { const ls = lines(plain(text)); return ls.length > 3 && ls.some((l) => RE_HOW.test(l)) && ls.some((l) => RE_ING.test(l) || RE_SERV.test(l)); };
 // 見えない文字や特別な空白をとる
 const plain = (s) => String(s || '').replace(/[\u200B-\u200F\u2028\u2029\u2060\uFEFF\uFE0E\u00AD]/g, '').replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ').replace(/\r\n?/g, '\n');
+// ページの文の中から料理名を探す（わからなければ空）
+function pageName(ls) {
+  for (const l of ls) { const m = l.match(/^(.+?)\s*[-‐－–—−ー]?\s*レシピのメイン写真$/); if (m && cleanName(m[1])) return cleanName(m[1]); }
+  const to = ls.findIndex((l) => RE_ING.test(l));
+  for (const l of ls.slice(0, to < 0 ? 0 : to)) {
+    if (l.length > 70 || !/(?:レシピ|作り方|つくり方)/.test(l)) continue;
+    const q = l.match(/^[「『](.+?)[」』]\s*の?(?:レシピ|作り方|つくり方)/), n = q ? q[1] : cleanName(l);
+    if (n && n !== l && n.length <= 40 && !/(?:レシピ|作り方|検索|人気|一覧)/.test(n)) return n;
+  }
+  return '';
+}
 function splitPaste(raw, onlyHow) {
   const text = plain(raw), all = lines(text);
-  if (all.some((l) => RE_M1.test(l))) { const m = parseText(text); if (m.length === 1 && (m[0].ing || m[0].how)) return { ing: m[0].ing, how: m[0].how, serv: m[0].serv }; }
+  if (all.some((l) => RE_M1.test(l))) { const m = parseText(text); if (m.length === 1 && (m[0].ing || m[0].how)) return { name: m[0].name, ing: m[0].ing, how: m[0].how, serv: m[0].serv }; }
   const ls = all.filter((l) => !(findUrl(l) && !noUrl(l)) && !RE_NOISE.test(l));
   const last = (re, to) => { for (let k = to - 1; k >= 0; k--) if (re.test(ls[k])) return k; return -1; };
   const h = ls.findIndex((l, k) => RE_HOW.test(l) && (last(RE_ING, k) >= 0 || last(RE_SERV, k) >= 0));
@@ -368,7 +380,7 @@ function splitPaste(raw, onlyHow) {
   // 「材料1～2人分」のようにくっついているとき
   if (ing.length) { const m = ing[0].match(/^[\s【\[■●◆▼]*(?:材\s*料|食材)[\s】\]]*[:：]?\s*(約?\s*[0-9０-９].*(?:人分|人前|個分|枚分|本分|杯分).*)$/); if (m) ing = ['材料', m[1], ...ing.slice(1)]; }
   const j = joinIng(ing.join('\n'));
-  return { ing: j.text, serv: j.serv, how: howLines(how) };
+  return { name: pageName(all), ing: j.text, serv: j.serv, how: howLines(how) };
 }
 // 送る文
 function recipeText(r) {
@@ -477,7 +489,7 @@ const svg = (w, box, inner, attr = '') => `<svg width="${w}" height="${w}" viewB
 const I = {
   back: svg(18, 18, '<path d="M11.5 3.5 6 9l5.500 5.500"/>'),
   next: svg(16, 18, '<path stroke="#8A7663" d="M6.5 3.5 12 9l-5.500 5.500"/>'),
-  heart: (on, w = 24) => svg(w, 24, `<path fill="${on ? '#D9857A' : 'none'}" stroke="${on ? '#D9857A' : '#8A7663'}" stroke-width="1.8" d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500Z"/>`),
+  heart: (on, w = 24) => svg(w, 24, `<path fill="${on ? '#F297A3' : 'none'}" stroke="${on ? '#F297A3' : '#8A7663'}" stroke-width="1.8" d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500Z"/>`),
   kago: svg(31, 48, '<g stroke-width="2.6"><path d="M12 19.500C12 3 36 3 36 19.500"/><path d="M8 24H40L37.200 38Q36.500 41.500 33 41.500H15Q11.500 41.500 10.800 38Z" fill="#F6CF68"/><rect x="5" y="19.500" width="38" height="6.500" rx="3.250" fill="#F6CF68"/><path stroke="#FFFDF9" d="M17 31v5M24 31v5M31 31v5"/></g>'),
   set: svg(25, 26, '<g stroke-width="1.9"><path d="M4 8h9M19 8h3M4 18h3M13 18h9"/><circle cx="16" cy="8" r="3" fill="#F6CF68"/><circle cx="10" cy="18" r="3" fill="#F6CF68"/></g>'),
   plus: svg(26, 20, '<path stroke="#4F3E31" stroke-width="2.2" d="M10 3.500v13M3.500 10h13"/>'),
@@ -755,6 +767,7 @@ SCREENS.new = () => {
     <div class="stack"><label class="lab" for="lk">リンク</label><div style="display:flex;gap:8px"><input class="in" id="lk" type="url" inputmode="url" placeholder="https://" value="${esc(d.url)}" data-i="f" data-v="url" style="flex:1;min-width:0"><button class="mini" style="height:48px;border-radius:24px" data-a="paste">貼る</button></div></div>
     <div class="stack"><span class="lab">写真・スクショ（3枚まで）</span>${d.photos.length ? photoSlots(d, false) : `<button class="slot" style="font-size:14px" data-a="photo" data-v="0">${I.cam}写真を選ぶ</button>`}</div>
     <div class="stack"><label class="lab" for="nm">料理名</label><input class="in" id="nm" placeholder="あとからでも入れられます" value="${esc(d.name)}" data-i="f" data-v="name"></div>
+    <div class="stack"><span class="lab">材料・作り方</span><button class="wht" data-a="page">${lines(d.ing).length || lines(d.how).length ? 'もう一度貼る' : 'コピーした材料・作り方を貼る'}</button><p class="sub" aria-live="polite">${lines(d.ing).length || lines(d.how).length ? [lines(d.ing).length && '材料' + lines(d.ing).filter((l) => !isHead(l)).length + '品', steps(d.how).length && '作り方' + steps(d.how).length + 'つ'].filter(Boolean).join('と、') + 'が入っています。' : '元のページで「すべて選択」→「コピー」してから押してね。なくても保存できます。'}</p></div>
     <button class="pri" data-a="save">保存する</button>
     <button class="wht" data-a="more">くわしく書く（材料・作り方など）</button>
     ${ui.open ? importBox() : '<button class="link center" data-a="imp">もらったレシピ・文章から入れる</button>'}</div>`);
@@ -770,6 +783,14 @@ SCREENS.new = () => {
     const n = cleanName(t); if (!d.name && n) d.name = n;
     touchDraft(); redraw();
   };
+  acts.page = async () => {
+    const again = !!(lines(d.ing).length || lines(d.how).length);
+    if (again && !await ask({ title: 'もう一度貼りますか？', text: '今入っている材料と作り方は、新しいものに入れかわります。', yes: '貼る' })) return;
+    const o = await readPage({ ...d, again });
+    if (o === null) { form.full = true; form.focus = 'ing'; swap('/full'); toast('材料の欄を長押しして「貼り付け」を選んでね', 4000); return; }
+    if (!o) return;
+    Object.assign(d, o); touchDraft(); redraw(); toast(inText(o) + 'を入れました');
+  };
   acts.imp = () => { ui.open = true; ui.txt = ''; ui.found = null; redraw(); };
   acts.impClose = () => { ui.open = false; redraw(); };
   acts.impText = (_, el) => { ui.txt = el.value; };
@@ -779,6 +800,24 @@ SCREENS.new = () => {
   acts.impAgain = () => { ui.found = null; ui.ng = false; redraw(); };
   acts.impGo = () => importAll(ui.found);
 };
+// コピーしたページの文を、料理名・材料・作り方に分けて、入れてよいか聞く
+// 返事：入れるもの / null（読めなかった）/ undefined（入れない）
+async function readPage(now, onlyHow) {
+  const t = await readClip();
+  if (t === false) return undefined;
+  if (t === null) return null;
+  if (!t.trim()) { toast('コピーした文がありません。元のページでコピーしてきてね', 4000); return undefined; }
+  const p = splitPaste(t, onlyHow), o = {}, fixed = [];
+  if (!onlyHow && p.ing) { o.ing = p.ing; if (!now.serv && p.serv) o.serv = p.serv; }
+  if (p.how && (onlyHow || !lines(now.how).length || now.again)) o.how = p.how;
+  if (!o.ing && !o.how) { toast('コピーした中に、' + (onlyHow ? '作り方' : '材料') + 'がなさそうです', 4000); return undefined; }
+  if (p.name && !String(now.name || '').trim()) o.name = p.name;
+  if (K.words.auto) for (const k of ['ing', 'how']) if (o[k]) { const x = tidy(o[k]); o[k] = x.text; x.found.forEach((f) => { if (!fixed.includes(f)) fixed.push(f); }); }
+  const box = (name, ls) => `<div><b class="zen">${name}</b><div class="card" style="margin-top:6px">${ls.map((l) => `<div class="li">${esc(l)}</div>`).join('')}</div></div>`;
+  const ok = await ask({ title: 'この内容を入れますか？', html: `<div class="stack" style="max-height:48vh;overflow:auto;gap:12px">${o.name ? box('料理名', [o.name]) : ''}${o.ing ? box('材料', lines(o.ing)) : ''}${o.how ? box('作り方', steps(o.how).map((x, i) => (i + 1) + '. ' + x)) : ''}</div>${fixed.length ? `<p class="sub">書き方をそろえました：${esc(fixed.join('、'))}</p>` : ''}`, yes: '入れる' });
+  return ok ? o : undefined;
+}
+const inText = (o) => [o.name && '料理名', o.ing && '材料', o.how && '作り方'].filter(Boolean).join('と');
 // コピーした文を読む。スマホに「許可しますか？」と聞かれる前に、やさしく説明する
 // 返事：文 / null（読めなかった）/ false（やめた）
 async function readClip() {
@@ -866,7 +905,7 @@ SCREENS.full = () => {
     if (K.words.auto) { p.ing = tidy(p.ing).text; p.how = tidy(p.how).text; }
     const add = (a, b) => (a.trim() && b ? a.trim() + '\n' : a.trim()) + b;
     if (await ask({ title: '材料と作り方に分けて入れますか？', text: 'ページの文がまとめて入っているようです。余分な文は、はぶきます。', no: 'やめる', yes: '分けて入れる' })) {
-      d.ing = add(d.ing, p.ing); d.how = add(d.how, p.how); if (!d.serv && p.serv) d.serv = p.serv;
+      d.ing = add(d.ing, p.ing); d.how = add(d.how, p.how); if (!d.serv && p.serv) d.serv = p.serv; if (!d.name.trim() && p.name) d.name = p.name;
       ui.before = null; ui.note = ''; touchDraft(); redraw(); toast('分けて入れました');
     }
   }));
@@ -935,15 +974,23 @@ SCREENS.r = (id) => {
     <div class="stack"><div style="display:flex;align-items:center;justify-content:space-between;min-height:44px"><h2 class="sec">材料${r.serv && ing.length ? `<span style="font-family:'Kosugi Maru',sans-serif;font-weight:400;font-size:14px;margin-left:8px">${esc(r.serv)}</span>` : ''}</h2>${ing.length ? `<button class="mini${ui.buy ? ' on' : ''}" data-a="buy" aria-pressed="${!!ui.buy}">${ui.buy ? 'とじる' : '買うものを選ぶ'}</button>` : ''}</div>
       ${ing.length ? `<div class="card">${items.map((x) => x.hd ? `<div class="li hd">${esc(x.l)}</div>` : `<${ui.buy ? 'label' : 'div'} class="li">${ui.buy ? `<input type="checkbox" data-c="chk" data-v="${x.i}"${ui.on[x.i] ? ' checked' : ''}>` : ''}<span class="n">${esc(x.name)}</span><span class="a">${esc(x.amount)}</span></${ui.buy ? 'label' : 'div'}>`).join('')}</div>
         ${ui.buy ? `<button class="pri" data-a="put">${n ? n + '品をかごに入れる' : 'かごに入れる'}</button><p class="sub" style="text-align:center" aria-live="polite">${esc(ui.note || (n ? '' : '買うものにチェックをつけてね'))}</p>` : ''}`
-      : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">買い物リストを作りたいときに入れてね。</span></div><button class="wht" data-a="pasteIng">コピーした材料・作り方を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
+      : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">${r.url ? '元のページで「すべて選択」→「コピー」してから、' : '材料をコピーしてから、'}下のボタンを押してね。</span></div><button class="wht" data-a="pasteIng">コピーした材料・作り方を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
     ${only && ing.length && !ui.buy ? '<button class="wht" data-a="pasteHow">コピーした作り方を貼る</button>' : ''}
     ${st.length ? `<div class="stack"><h2 class="sec">作り方</h2><ol class="how">${st.map((s, i) => `<li>${esc(s)}${pics(i + 1)}</li>`).join('')}</ol></div>` : ''}
     ${pics('last') ? `<div class="last">${pics('last')}</div>` : ''}
     ${r.memo || (r.url && !only) ? `<div class="stack">${r.memo ? `<h2 class="sec">メモ</h2><p class="beige memo">${esc(r.memo)}</p>` : ''}${r.url && !only ? `<p style="font-size:14px">参考ページ：<a href="${link(r.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 4px">${esc(siteName(r.url))}</a></p>` : ''}</div>` : ''}
-    <button class="wht" data-a="send">${I.send}友達や家族にレシピを送る</button></div>`);
+    <button class="wht" data-a="send">${I.send}友達や家族にレシピを送る</button>
+    ${ui.trash ? askBox('ごみ箱に入れますか？<br>30日間は、もとに戻せます。', '入れる', 'trash') : '<button class="link center" style="margin-top:4px" data-a="askTrash">このレシピをごみ箱へ</button>'}</div>`);
   if (!leave) leave = () => { if (cook.on) cookOff(); };
   const save = async (o) => { if (await putRecipes([{ ...byId(id), ...o }])) { redraw(); return true; } };
   acts.back = () => goBack('/');
+  acts.noAsk = () => { ui.ask = null; ui.trash = false; redraw(); };
+  acts.askTrash = () => { ui.trash = true; redraw(); $('[data-a=trash]').scrollIntoView({ block: 'nearest' }); };
+  acts.trash = async () => {
+    if (!await putRecipes([{ ...byId(id), deletedAt: Date.now() }], 0, [['kv', 'draft:' + id, undefined]])) return;
+    if (cook.on) cookOff();
+    leave = null; home(''); toast('ごみ箱に入れました');
+  };
   acts.edit = () => openEdit(id);
   acts.write = () => openEdit(id, 'ing');
   acts.like = () => save({ like: !r.like });
@@ -967,18 +1014,10 @@ SCREENS.r = (id) => {
     ui.on = {}; ui.note = add ? add + '品をかごに入れました' : 'もうかごに入っています'; redraw();
   };
   const paste = async (onlyHow) => {
-    const t = await readClip();
-    if (t === false) return;
-    if (t === null) { await openEdit(id, onlyHow ? 'how' : 'ing'); toast((onlyHow ? '作り方' : '材料') + 'の欄を長押しして「貼り付け」を選んでね', 4000); return; }
-    if (!t.trim()) return toast('コピーした文がありません。元のページでコピーしてきてね');
-    const p = splitPaste(t, onlyHow), now = byId(id), o = {}, fixed = [];
-    if (!onlyHow && p.ing) { o.ing = p.ing; if (!now.serv && p.serv) o.serv = p.serv; }
-    if (p.how && !lines(now.how).length) o.how = p.how;
-    if (!o.ing && !o.how) return toast('コピーした中に、' + (onlyHow ? '作り方' : '材料') + 'がなさそうです');
-    if (K.words.auto) for (const k of ['ing', 'how']) if (o[k]) { const x = tidy(o[k]); o[k] = x.text; x.found.forEach((f) => { if (!fixed.includes(f)) fixed.push(f); }); }
-    const box = (name, ls) => `<div><b class="zen">${name}</b><div class="card" style="margin-top:6px">${ls.map((l) => `<div class="li">${esc(l)}</div>`).join('')}</div></div>`;
-    if (!await ask({ title: 'この内容を入れますか？', html: `<div class="stack" style="max-height:48vh;overflow:auto;gap:12px">${o.ing ? box('材料', lines(o.ing)) : ''}${o.how ? box('作り方', steps(o.how).map((x, i) => (i + 1) + '. ' + x)) : ''}</div>${fixed.length ? `<p class="sub">書き方をそろえました：${esc(fixed.join('、'))}</p>` : ''}`, yes: '入れる' })) return;
-    if (await putRecipes([{ ...now, ...o, updatedAt: Date.now() }], 1)) { redraw(); toast((o.ing && o.how ? '材料と作り方' : o.ing ? '材料' : '作り方') + 'を入れました'); remind(); }
+    const o = await readPage(byId(id), onlyHow);
+    if (o === null) { await openEdit(id, onlyHow ? 'how' : 'ing'); toast((onlyHow ? '作り方' : '材料') + 'の欄を長押しして「貼り付け」を選んでね', 4000); return; }
+    if (!o) return;
+    if (await putRecipes([{ ...byId(id), ...o, updatedAt: Date.now() }], 1)) { redraw(); toast(inText(o) + 'を入れました'); remind(); }
   };
   acts.pasteIng = () => paste(false);
   acts.pasteHow = () => paste(true);
@@ -1070,7 +1109,7 @@ const needInstall = () => !standalone && (!!promptEv || !K.flags.installed);
 const setRow = (v, t, s) => `<button class="set" data-a="go" data-v="${v}"><span>${t}<small>${esc(s)}</small></span>${I.next}</button>`;
 SCREENS.settings = () => {
   const g = R.filter((r) => r.deletedAt).length;
-  put(head('設定', '一覧', '/') + `<div class="body"><div class="stack"><label class="zen" for="ttl" style="font-size:17px">題名</label><input class="in" id="ttl" value="${esc(K.title)}" placeholder="${DEF.title}" data-i="ttl"><p class="sub">一覧のいちばん上に出る名前です。好きな名前に変えられます。ホーム画面のアイコンの名前は変わりません。</p></div>
+  put(head('設定', '一覧', '/') + `<div class="body"><div class="stack"><label class="zen" for="ttl" style="font-size:17px">題名</label><input class="in" id="ttl" value="${esc(K.title)}" placeholder="${DEF.title}" data-i="ttl"><p class="sub">一覧のいちばん上に出る名前です。好きな名前に変えられます。ホーム画面のアイコンと、共有のときに出る名前は「ごはんどうしよ」のままです。</p></div>
     <div class="card">${setRow('/bunrui', 'カテゴリとタグ', '追加、名前の変更、並べ替え')}${setRow('/words', '言葉のそろえ方', '「しょうゆ」「醤油」など、書き方を選べます')}${setRow('/backup', 'バックアップ', K.bk.lastAt ? '前回　' + timeText(K.bk.lastAt) : 'まだ保存していません')}${setRow('/gomi', 'ごみ箱', g + '件')}${setRow('/howto', 'レシピの入れ方', '共有やリンクから、かんたんに入れる方法')}${needInstall() ? setRow('/install', 'ホーム画面に追加する方法', 'アイコンからすぐ開けるようになります') : ''}</div>
     <div class="stack" style="gap:10px"><h2 style="font-size:17px">アプリの調子が悪いとき</h2><div class="beige stack" style="gap:14px"><p style="font-size:14px">表示が古いまま、くずれて見えるときは、下のボタンを押してみてね。<br>レシピや写真、かごの中身は消えません。</p><button class="wht" data-a="reset">表示をリセットする</button></div><p class="sub" style="text-align:center">今の版：${VERSION}</p></div></div>`);
   acts.reset = resetView;
@@ -1338,7 +1377,7 @@ SCREENS.howto = (auto) => {
   put((auto ? '<div class="head"><span class="side"></span><h1>レシピの入れ方</h1><span class="side"></span></div>' : head('レシピの入れ方', '設定', '/settings')) + `<div class="body" style="flex:1;padding-top:24px"><ol class="steps">${isIOS
     ? step(1, 'レシピのページのリンクをコピー', '共有ボタンを押して「コピー」を選びます', `<span class="ring">${I.safari}</span>${I.arrow}<span class="pill zen">コピー</span>`) + step(2, '「ごはんどうしよ」で「貼る」を押す', '右下の＋を押すと出てきます。「ペースト」と出たら、それも押してね', fd + '<span class="bt zen">貼る</span>') + last
     : step(1, 'レシピのページで「共有」を押す', 'Chromeなら、右上の点が3つのボタンの中です', `<span class="ring">${I.dots}</span>${I.arrow}<span class="pill zen">${I.share}共有</span>`) + step(2, '「ごはんどうしよ」を選ぶ', '見あたらないときは「もっと見る」の中へ', ap + '<span class="ap"><img src="icon-192.png" alt="">ごはんどうしよ</span>' + ap + ap) + last}</ol>
-    <div class="beige stack" style="gap:14px"><h2 style="font-size:16px">もっとくわしく入れたいときは</h2><div><b class="zen">材料・作り方</b><br><span style="font-size:14px">元のページで文字をコピーして、レシピの画面の「コピーした材料・作り方を貼る」を押してね</span></div><div><b class="zen">写真</b><br><span style="font-size:14px">先にスクショを撮っておいて、登録の画面の「写真を選ぶ」から入れてね</span></div></div>
+    <div class="beige stack" style="gap:18px"><div><b class="zen">${isIOS ? 'ここまでで入るのは、リンクだけです' : '共有で入るのは、リンクだけです'}</b><br><span style="font-size:14px">作り方は「元のページを見る」で見られます。</span></div><div><b class="zen">材料と作り方も入れたいときは</b><ol class="num2"><li>元のページの文字を長押しして、「すべて選択」→「コピー」</li><li>登録の画面か、レシピの画面で「コピーした材料・作り方を貼る」を押す</li></ol><span style="font-size:14px">余分な文は、アプリがはぶきます。料理名が入らないときは、自分で入れてね。</span></div><div><b class="zen">写真も入れたいときは</b><br><span style="font-size:14px">先にスクショを撮っておいて、登録の画面の「写真を選ぶ」から入れてね</span></div></div>
     <div class="stack" style="margin-top:auto;padding-top:10px">${auto ? '<p class="sub" style="text-align:center">この説明は3回まで出ます。設定からも見られます。</p>' : ''}<button class="pri" data-a="ok">オッケー！</button></div></div>`);
   acts.ok = () => goBack(auto ? '/' : '/settings');
 };
