@@ -49,6 +49,9 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .card{background:#FFF;border:1px solid #EFE4D5;border-radius:16px;padding:4px 14px}
 .beige{background:#F8F1E6;border-radius:16px;padding:16px}
 .beige .row,.ask .row{margin-top:12px}
+.beige .wht,.beige .two,.ask .two{border-color:#FFF}
+.beige .in{border-color:#FFF}
+.found{text-align:right;margin:-4px 4px -4px}
 .two{height:46px;border-radius:23px;border:1px solid #E3D5C2;background:#FFF;font-size:15px;padding:0 8px}
 .two.y{border:0;background:#F6CF68;color:#4F3E31}
 .two.pink{background:#F6DDD6;border-color:#F6DDD6}
@@ -90,7 +93,7 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .chip{font-size:12px;line-height:1;white-space:nowrap;padding:5px 7px;border-radius:10px;background:#F3EBDF}
 .big .chip{font-size:13px;padding:7px 10px;border-radius:12px;white-space:normal}
 .heart{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center}
-.fab{position:fixed;right:max(18px,calc(50vw - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;background:#F6CF68;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(107,86,70,.22);z-index:6}
+.fab{position:fixed;right:max(18px,calc(50vw - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;background:#F6CF68;display:flex;align-items:center;justify-content:center;z-index:6}
 .empty{margin:40px 0;text-align:center}
 /* 写真 */
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -110,7 +113,9 @@ textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;displa
 .li .n{flex:1;min-width:0}
 .li .a{color:#7D6A57;font-size:15px;max-width:50%;text-align:right}
 .li.hd{font-size:14px;color:#7D6A57;min-height:38px}
-input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:#8FCDB6}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;margin:0;border:1.5px solid #D9C8B2;border-radius:7px;background:#FFF center/16px no-repeat}
+input[type=checkbox]:checked{border-color:#BFE3D3;background-color:#BFE3D3;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236B5646' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.500 6.500 12 13 4.500'/%3E%3C/svg%3E")}
+input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 .how{padding-left:28px;display:flex;flex-direction:column;gap:12px;font-size:16px}
 .how img,.last img{width:auto;max-width:100%;max-height:70vh;border-radius:14px;margin-top:8px;display:block}
 .memo{white-space:pre-wrap}
@@ -118,7 +123,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:#8FC
 /* かご */
 .foot{position:sticky;bottom:0;margin-top:auto;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid #EFE4D5;background:#FFFDF9}
 .kg{min-height:54px;font-size:17px}
-.kg.ck{opacity:.5}.kg.ck .n{text-decoration:line-through}
+.kg.ck .n,.kg.ck .a{opacity:.5}.kg.ck .n{text-decoration:line-through}
 /* 設定 */
 .set{width:100%;min-height:66px;padding:10px 0;display:flex;align-items:center;gap:12px;text-align:left;border-top:1px dashed #E3D5C2}
 .set:first-child{border-top:0}
@@ -153,7 +158,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:#8FC
 .pic .ap img{width:46px;height:46px;border-radius:23px;outline:3px solid #F6CF68;outline-offset:2px}
 /* 重ねて出すもの */
 .dlg{position:fixed;inset:0;background:rgba(255,253,249,.8);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
-.dlg>div{width:100%;max-width:400px;max-height:88vh;overflow:auto;background:#FFF;border:1px solid #EFE4D5;border-radius:20px;box-shadow:0 6px 24px rgba(107,86,70,.2);padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.dlg>div{width:100%;max-width:400px;max-height:88vh;overflow:auto;background:#FFF;border:1px solid #EFE4D5;border-radius:20px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .dlg h2{font-size:18px;line-height:1.5}
 .view{position:fixed;inset:0;background:#FFFDF9;z-index:40;overflow:auto}
 .view img{display:block;width:100%;min-height:0;margin:auto}
@@ -171,6 +176,7 @@ input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:#8FC
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
+const VERSION = '2026-12-27 18:48';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -242,10 +248,12 @@ function splitIng(line) {
   const c = l.match(/^(.+?)[\s　]*(?:…+|‥+|[:：])[\s　]*(.+)$/);
   return c ? { name: c[1], amount: c[2] } : { name: l, amount: '' };
 }
-const isHead = (l) => /^[【〈＜\[［].*[】〉＞\]］]$/.test(l) || /^[■◆▼].*/.test(l) && !splitIng(l).amount;
+const isHead = (l) => /^[【〈＜\[［].*[】〉＞\]］]$/.test(l) || /^[A-ZＡ-Ｚa-z]$/.test(l) || /^[■◆▼●◎]/.test(l) && !splitIng(l).amount;
 // 大さじ・小さじ・少々・適量は、買い物では品名だけにする
 const buyAmount = (a) => /大さじ|小さじ|大匙|小匙|少々|少量|適量|適宜|好み|ひとつまみ|ひとつかみ/.test(a) ? '' : a;
-const buyName = (n) => tidy(n.replace(/^[★☆◇※]+\s*/, '')).text;
+// 「★」「a.」「（A）」などの組の印は、買い物では使わない
+const bare = (n) => n.replace(/^(?:[★☆◇◆※◎●○■▲△]+\s*|[（(【]?[A-Za-zＡ-Ｚａ-ｚ]\s*[）)】.．、:：]\s*|[A-EＡ-Ｅ]\s*(?=[ぁ-んァ-ヶ一-龠])(?!サイズ|コープ))/, '') || n;
+const buyName = (n) => tidy(bare(n)).text;
 const itemKey = (n) => fold(n.replace(/[（(].*?[）)]/g, '')) || fold(n);
 // コピーした材料：「ちくわ」「4本」と行が分かれていたら1行にする
 function joinIng(text) {
@@ -315,20 +323,52 @@ function parseText(text) {
   }
   return out;
 }
-// レシピのページからコピーした文を、材料と作り方に分ける
-function splitPaste(text, onlyHow) {
-  const m = parseText(text);
-  if (RE_M1.test(lines(text).find((l) => RE_M1.test(l)) || '') && m.length === 1) return { ing: m[0].ing, how: m[0].how, serv: m[0].serv };
-  let ls = lines(text).filter((l) => !(findUrl(l) && !noUrl(l)));
-  const isHow = (l) => /^[【\[■●◆▼\s]*(?:作り方|つくり方|作りかた|手順)[】\]\s]*[:：]?$/.test(l);
-  const isIng = (l) => /^[【\[■●◆▼\s]*材料[】\]\s]*(?:[（(【].*)?[:：]?$/.test(l);
-  const h = ls.findIndex(isHow), i = ls.findIndex(isIng);
-  let how = h >= 0 ? ls.slice(h + 1) : onlyHow ? ls : [];
-  const end = how.findIndex((l) => isIng(l) || /^[【\[■●◆▼\s]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある)/.test(l));
-  if (end >= 0) how = how.slice(0, end);
-  let ing = h < 0 ? (onlyHow ? [] : ls.slice(Math.max(0, i))) : i > h ? ls.slice(i) : ls.slice(Math.max(0, i), h);
+// レシピのページからコピーした文を、材料と作り方に分ける（ページ全体をコピーしたものにも対応）
+const H_MARK = '^[\\s【\\[■●◆▼◎＜<《〈]*';
+const RE_HOW = new RegExp(H_MARK + '(?:作り方|つくり方|作りかた|手順|調理手順|レシピ手順)[\\s】\\]＞>》〉]*[:：]?(?:\\s*[（(].{0,12}[）)])?$');
+const RE_ING = new RegExp(H_MARK + '(?:材\\s*料|食材)[\\s】\\]＞>》〉]*[:：]?\\s*(?:$|[（(【\\[].*$|約?\\s*[0-9０-９].{0,14}$)');
+const RE_SERV = /^[（(【]?\s*約?\s*[0-9０-９][0-9０-９～〜~\-]*\s*(?:人分|人前)\s*[）)】]?$/;
+// 本文ではない行（ボタンの文字、写真の説明など）
+const RE_NOISE = /^(?:アプリで(?:ひらく|開く|見る|みる)|無料アプリでみる|レシピを(?:保存|印刷|シェア).*|保存(?:する)?|共有(?:する)?|シェア(?:する)?|印刷(?:する)?|もっと(?:見る|読む)|買い物リスト.*|広告|PR|スポンサー.*|ログイン|新規登録.*|.*(?:作り方|手順)\s*[0-9０-９]+\s*の?写真|.*(?:レシピ|手順)の(?:メイン)?写真|手順\s*[0-9０-９]+の画像)$/;
+// 作り方の終わりのしるし
+const RE_END = /^[\s【\[■●◆▼]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある|つくれぽ|みんなの(?:つくれぽ|レビュー)|.*件\s*のつくれぽ|似た|関連|おすすめ|その他のレシピ|人気の|レビュー|たべれぽ|栄養|カロリー|著者|アプリをダウンロード|Copyright)/;
+// 作者さんのお知らせ（話題入りのお礼など）は手順ではない
+const RE_THANKS = /話題入り|殿堂入り|人気検索|人気ランキング|トップ\s*[0-9０-９]+\s*入り|つくれぽ\s*[0-9０-９]+/;
+function howLines(ls) {
+  const num = (l) => { const m = l.match(/^(?:手順\s*)?([0-9０-９]{1,2})[.．]?$/); return m ? +m[1].normalize('NFKC') : 0; };
+  // 「1」「2」だけの行があれば、次の数字までを1つの手順にまとめる
+  const at = []; let want = 1;
+  ls.forEach((l, i) => { if (num(l) === want) { at.push(i); want++; } });
+  let out;
+  if (at.length >= 2 || (at.length === 1 && at[0] === 0)) out = at.map((i, k) => ls.slice(i + 1, at[k + 1] === undefined ? undefined : at[k + 1]).filter((l) => !num(l)).join(' '));
+  else out = ls.filter((l) => !num(l)).map(cleanStep);
+  return out.map((l) => l.trim()).filter((l) => l && !RE_THANKS.test(l)).join('\n');
+}
+const looksPage = (text) => { const ls = lines(plain(text)); return ls.length > 3 && ls.some((l) => RE_HOW.test(l)) && ls.some((l) => RE_ING.test(l) || RE_SERV.test(l)); };
+// 見えない文字や特別な空白をとる
+const plain = (s) => String(s || '').replace(/[\u200B-\u200F\u2028\u2029\u2060\uFEFF\uFE0E\u00AD]/g, '').replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ').replace(/\r\n?/g, '\n');
+function splitPaste(raw, onlyHow) {
+  const text = plain(raw), all = lines(text);
+  if (all.some((l) => RE_M1.test(l))) { const m = parseText(text); if (m.length === 1 && (m[0].ing || m[0].how)) return { ing: m[0].ing, how: m[0].how, serv: m[0].serv }; }
+  const ls = all.filter((l) => !(findUrl(l) && !noUrl(l)) && !RE_NOISE.test(l));
+  const last = (re, to) => { for (let k = to - 1; k >= 0; k--) if (re.test(ls[k])) return k; return -1; };
+  const h = ls.findIndex((l, k) => RE_HOW.test(l) && (last(RE_ING, k) >= 0 || last(RE_SERV, k) >= 0));
+  const h2 = h >= 0 ? h : ls.findIndex((l) => RE_HOW.test(l));
+  const to = h2 < 0 ? ls.length : h2;
+  // 始まりは「材料」。見つからなければ「○人分」の行
+  let i = h2 < 0 ? ls.findIndex((l) => RE_ING.test(l)) : last(RE_ING, to);
+  if (i < 0) i = h2 < 0 ? ls.findIndex((l) => RE_SERV.test(l)) : last(RE_SERV, to);
+  let ing = h2 < 0 && onlyHow ? [] : ls.slice(Math.max(0, i), to);
+  if (i < 0 && h2 >= 0) { const k = ls.findIndex((l, n) => n > h2 && RE_ING.test(l)); if (k >= 0) ing = ls.slice(k); }
+  const cut = (x) => { const e = x.findIndex((l, n) => n > 0 && RE_END.test(l)); return e >= 0 ? x.slice(0, e) : x; };
+  if (h2 < 0 || i < 0) ing = cut(ing);
+  let how = h2 >= 0 ? ls.slice(h2 + 1) : onlyHow ? ls : [];
+  const e = how.findIndex((l) => RE_ING.test(l) || RE_END.test(l));
+  if (e >= 0) how = how.slice(0, e);
+  // 「材料1～2人分」のようにくっついているとき
+  if (ing.length) { const m = ing[0].match(/^[\s【\[■●◆▼]*(?:材\s*料|食材)[\s】\]]*[:：]?\s*(約?\s*[0-9０-９].*(?:人分|人前|個分|枚分|本分|杯分).*)$/); if (m) ing = ['材料', m[1], ...ing.slice(1)]; }
   const j = joinIng(ing.join('\n'));
-  return { ing: j.text, serv: j.serv, how: how.filter((l) => !/^[0-9０-９]{1,2}$/.test(l)).map(cleanStep).filter(Boolean).join('\n') };
+  return { ing: j.text, serv: j.serv, how: howLines(how) };
 }
 // 送る文
 function recipeText(r) {
@@ -379,7 +419,7 @@ async function dbWrite(ops) {
 let rev = '';
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-const COLORS = [['ピンク', '#E5A396', '#F6DDD6'], ['水色', '#9DBDD3', '#DCE8F0'], ['緑', '#9CC596', '#DFEEDD'], ['黄色', '#E6C462', '#F8EBC4'], ['紫', '#C5A3C5', '#EEE0EE'], ['オレンジ', '#EBAA73', '#FBE3CE'], ['ミント', '#86C5AF', '#D9EFE6'], ['青', '#8593C4', '#DDE2F2'], ['茶色', '#B08F73', '#E9DCCF'], ['グレー', '#B5AEA6', '#E8E5E0']];
+const COLORS = [['ピンク', '#E5A396', '#F6DDD6', '#EDC0B6'], ['水色', '#9DBDD3', '#DCE8F0', '#BCD2E1'], ['緑', '#9CC596', '#DFEEDD', '#BDD9B9'], ['黄色', '#E6C462', '#F8EBC4', '#EFD793'], ['紫', '#C5A3C5', '#EEE0EE', '#D9C1D9'], ['オレンジ', '#EBAA73', '#FBE3CE', '#F3C6A0'], ['ミント', '#86C5AF', '#D9EFE6', '#AFDACA'], ['青', '#8593C4', '#DDE2F2', '#B1BADB'], ['茶色', '#B08F73', '#E9DCCF', '#CCB5A1'], ['グレー', '#B5AEA6', '#E8E5E0', '#CECAC3']];
 const DEF = {
   title: 'ごはんどうしよ',
   cats: [['c1', '肉料理', 0], ['c2', '魚料理', 1], ['c3', '副菜', 2], ['c4', 'ごはん・丼', 3], ['c6', 'パスタ・麺', 5], ['c7', 'カレー', 8], ['c8', 'スープ・汁物', 6], ['c5', 'デザート', 4]].map(([id, name, color]) => ({ id, name, color })),
@@ -404,7 +444,7 @@ const live = () => R.filter((r) => !r.deletedAt).sort((a, b) => b.createdAt - a.
 const byId = (id) => R.find((r) => r.id === id);
 const catOf = (r) => K.cats.find((c) => c.id === r.cat);
 const catBg = (c) => c ? COLORS[c.color % 10][2] : '#F3EBDF';
-const catSel = (c) => `background:${c ? COLORS[c.color % 10][1] : '#E3D0B5'};border-color:${c ? COLORS[c.color % 10][1] : '#E3D0B5'}`;
+const catSel = (c) => `background:${c ? COLORS[c.color % 10][3] : '#E3D0B5'};border-color:${c ? COLORS[c.color % 10][3] : '#E3D0B5'}`;
 const tagsOf = (r) => K.tags.filter((t) => (r.tags || []).includes(t.id));
 
 async function safe(fn) {
@@ -594,7 +634,7 @@ function found() {
     && q.every((w) => fold(showName(r) + '\n' + r.ing).includes(w)));
 }
 function card(r) {
-  const c = catOf(r), ing = lines(r.ing).filter((l) => !isHead(l)).map((l) => splitIng(l).name).join('、');
+  const c = catOf(r), ing = lines(r.ing).filter((l) => !isHead(l)).map((l) => bare(splitIng(l).name)).join('、');
   return `<div class="rc"><button class="go" data-a="go" data-v="/r/${r.id}">
     ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span class="no">${r.url && !ing ? 'リンク' : '写真なし'}</span>`}
     <span class="tx"><span class="nm zen${showName(r).length > 11 ? ' long' : ''}">${esc(showName(r))}</span>
@@ -604,11 +644,11 @@ function card(r) {
 }
 function listBody() {
   const l = found();
-  $('#cnt').textContent = l.length + '件';
-  $('#list').innerHTML = l.length ? l.map(card).join('') : `<p class="empty">${live().length ? 'あてはまるレシピがありません' : 'まだレシピがありません<br>右下の「＋」から入れてね'}</p>`;
+  const some = F.q.trim() || F.cat || F.tag || F.like; // しぼり込んだときだけ件数を出す
+  $('#list').innerHTML = l.length ? (some ? `<p class="sub found" role="status">${l.length}件見つかりました</p>` : '') + l.map(card).join('') : `<p class="empty">${live().length ? 'あてはまるレシピがありません' : 'まだレシピがありません<br>右下の「＋」から入れてね'}</p>`;
 }
 SCREENS.list = () => {
-  put(`<div class="top"><div class="ttl"><h1>${esc(K.title || DEF.title)} <span class="sub" id="cnt" style="font-family:'Kosugi Maru',sans-serif;font-weight:400;white-space:nowrap"></span></h1>
+  put(`<div class="top"><div class="ttl"><h1>${esc(K.title || DEF.title)}</h1>
     <span style="display:flex;gap:2px;flex:none">${kagoBtn()}<button class="ico" data-a="go" data-v="/settings" aria-label="設定">${I.set}</button></span></div>
     <div style="display:flex;gap:8px"><input class="in search" type="search" aria-label="レシピを検索" placeholder="料理名・材料でさがす" value="${esc(F.q)}" data-i="q"><button class="round" data-a="flike" aria-label="作りたいレシピだけ見る" aria-pressed="${F.like}">${I.heart(F.like)}</button></div>
     <div class="scroll" id="cb" role="group" aria-label="カテゴリ">${[{ id: '', name: 'すべて' }, ...K.cats, { id: '-', name: '未分類' }].map((c) => `<button class="cat${F.cat === c.id ? ' sel' : ''}" aria-pressed="${F.cat === c.id}" style="${F.cat === c.id ? catSel(c.color === undefined ? null : c) : (c.id === '' ? '' : 'background:' + catBg(c.id === '-' ? null : c) + ';border-color:' + catBg(c.id === '-' ? null : c))}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
@@ -817,6 +857,19 @@ SCREENS.full = () => {
     if (!await putRecipes([{ ...r, deletedAt: Date.now() }], 0, [['kv', 'draft:' + r.id, undefined]])) return;
     leave = null; form = null; home(''); toast('ごみ箱に入れました');
   };
+  // 欄に直接、ページ全体を貼ったときも分ける
+  ['ing', 'how'].forEach((k) => $('#' + k).addEventListener('paste', async (e) => {
+    const t = e.clipboardData && e.clipboardData.getData('text');
+    if (!t || !looksPage(t)) return;
+    e.preventDefault();
+    const p = splitPaste(t);
+    if (K.words.auto) { p.ing = tidy(p.ing).text; p.how = tidy(p.how).text; }
+    const add = (a, b) => (a.trim() && b ? a.trim() + '\n' : a.trim()) + b;
+    if (await ask({ title: '材料と作り方に分けて入れますか？', text: 'ページの文がまとめて入っているようです。余分な文は、はぶきます。', no: 'やめる', yes: '分けて入れる' })) {
+      d.ing = add(d.ing, p.ing); d.how = add(d.how, p.how); if (!d.serv && p.serv) d.serv = p.serv;
+      ui.before = null; ui.note = ''; touchDraft(); redraw(); toast('分けて入れました');
+    }
+  }));
   if (form.focus) { const el = $('#' + form.focus); form.focus = ''; setTimeout(() => { el.scrollIntoView({ block: 'center' }); el.focus(); }, 50); }
 };
 let saving = false;
@@ -1018,12 +1071,30 @@ const setRow = (v, t, s) => `<button class="set" data-a="go" data-v="${v}"><span
 SCREENS.settings = () => {
   const g = R.filter((r) => r.deletedAt).length;
   put(head('設定', '一覧', '/') + `<div class="body"><div class="stack"><label class="zen" for="ttl" style="font-size:17px">題名</label><input class="in" id="ttl" value="${esc(K.title)}" placeholder="${DEF.title}" data-i="ttl"><p class="sub">一覧のいちばん上に出る名前です。好きな名前に変えられます。ホーム画面のアイコンの名前は変わりません。</p></div>
-    <div class="card">${setRow('/bunrui', 'カテゴリとタグ', '追加、名前の変更、並べ替え')}${setRow('/words', '言葉のそろえ方', '「しょうゆ」「醤油」など、書き方を選べます')}${setRow('/backup', 'バックアップ', K.bk.lastAt ? '前回　' + timeText(K.bk.lastAt) : 'まだ保存していません')}${setRow('/gomi', 'ごみ箱', g + '件')}${setRow('/howto', 'レシピの入れ方', '共有やリンクから、かんたんに入れる方法')}${needInstall() ? setRow('/install', 'ホーム画面に追加する方法', 'アイコンからすぐ開けるようになります') : ''}</div></div>`);
+    <div class="card">${setRow('/bunrui', 'カテゴリとタグ', '追加、名前の変更、並べ替え')}${setRow('/words', '言葉のそろえ方', '「しょうゆ」「醤油」など、書き方を選べます')}${setRow('/backup', 'バックアップ', K.bk.lastAt ? '前回　' + timeText(K.bk.lastAt) : 'まだ保存していません')}${setRow('/gomi', 'ごみ箱', g + '件')}${setRow('/howto', 'レシピの入れ方', '共有やリンクから、かんたんに入れる方法')}${needInstall() ? setRow('/install', 'ホーム画面に追加する方法', 'アイコンからすぐ開けるようになります') : ''}</div>
+    <div class="stack" style="gap:10px"><h2 style="font-size:17px">アプリの調子が悪いとき</h2><div class="beige stack" style="gap:14px"><p style="font-size:14px">表示が古いまま、くずれて見えるときは、下のボタンを押してみてね。<br>レシピや写真、かごの中身は消えません。</p><button class="wht" data-a="reset">表示をリセットする</button></div><p class="sub" style="text-align:center">今の版：${VERSION}</p></div></div>`);
+  acts.reset = resetView;
   let t = 0;
   const save = () => { clearTimeout(t); t = 0; setK('title'); };
   acts.ttl = (_, el) => { K.title = el.value.trim().slice(0, 30); clearTimeout(t); t = setTimeout(save, 400); };
   leave = () => { if (t) save(); };
 };
+
+// 表示用のしまってあるものだけを新しくする。レシピなどのデータと、ほかのアプリのものには触らない
+async function resetView() {
+  toast('新しくしています…', 20000);
+  try {
+    const all = await Promise.all(['./', 'manifest.json', 'icon-192.png', 'icon-512.png'].map((u) => fetch(u, { cache: 'reload' })));
+    if (!all[0].ok) throw new Error('offline');
+    if (!navigator.onLine) throw new Error('offline');
+  } catch { toast('電波のあるところで、もう一度押してね', 4000); return; }
+  try {
+    for (const k of await caches.keys()) if (k.startsWith('gohandoushiyo-')) await caches.delete(k);
+    const reg = await navigator.serviceWorker.getRegistration('./');
+    if (reg && reg.scope === new URL('./', location.href).href) await reg.unregister();
+  } catch (e) { console.error(e); }
+  location.reload();
+}
 
 // ===== 10 カテゴリとタグ =====
 const freeColor = () => { const i = COLORS.findIndex((_, k) => !K.cats.some((c) => c.color === k)); return i < 0 ? K.cats.length % 10 : i; };
