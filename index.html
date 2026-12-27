@@ -177,10 +177,14 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2026-12-27 19:44';
+const VERSION = '2026-12-27 22:53';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 見た目だけ、数字を半角にそろえる（もとの文章は変えない）。「２００ｃｃ」→「200cc」、「１／２」→「1/2」
+const half = (s) => String(s || '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+  .replace(/([0-9])\s*[／]\s*(?=[0-9])/g, '$1/').replace(/([0-9])[．](?=[0-9])/g, '$1.')
+  .replace(/([0-9])([ａ-ｚＡ-Ｚ]+)/g, (_, n, u) => n + u.normalize('NFKC'));
 const lines = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 const URL_RE = /https?:\/\/[^\s"'<>「」『』（）【】、。]+/;
 const findUrl = (s) => { const m = String(s || '').match(URL_RE); return m ? m[0] : ''; };
@@ -330,7 +334,7 @@ const RE_HOW = new RegExp(H_MARK + '(?:作り方|つくり方|作りかた|手�
 const RE_ING = new RegExp(H_MARK + '(?:材\\s*料|食材)[\\s】\\]＞>》〉]*[:：]?\\s*(?:$|[（(【\\[].*$|約?\\s*[0-9０-９].{0,14}$)');
 const RE_SERV = /^[（(【]?\s*約?\s*[0-9０-９][0-9０-９～〜~\-]*\s*(?:人分|人前)\s*[）)】]?$/;
 // 本文ではない行（ボタンの文字、写真の説明など）
-const RE_NOISE = /^(?:アプリで(?:ひらく|開く|見る|みる)|無料アプリでみる|レシピを(?:保存|印刷|シェア).*|保存(?:する)?|共有(?:する)?|シェア(?:する)?|印刷(?:する)?|もっと(?:見る|読む)|買い物リスト.*|広告|PR|スポンサー.*|ログイン|新規登録.*|.*(?:作り方|手順)\s*[0-9０-９]+\s*の?写真|.*(?:レシピ|手順)の(?:メイン)?写真|手順\s*[0-9０-９]+の画像)$/;
+const RE_NOISE = /^(?:.{0,15}アプリで(?:ひらく|開く|見る|みる)|無料アプリでみる|レシピを(?:保存|印刷|シェア).*|保存(?:する)?|共有(?:する)?|シェア(?:する)?|印刷(?:する)?|もっと(?:見る|読む)|買い物リスト.*|広告|PR|スポンサー.*|ログイン|新規登録.*|.*(?:作り方|手順)\s*[0-9０-９]+\s*の?写真|.*(?:レシピ|手順)の(?:メイン)?写真|手順\s*[0-9０-９]+の画像)$/;
 // 作り方の終わりのしるし
 const RE_END = /^[\s【\[■●◆▼]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある|つくれぽ|みんなの(?:つくれぽ|レビュー)|.*件\s*のつくれぽ|似た|関連|おすすめ|その他のレシピ|人気の|レビュー|たべれぽ|栄養|カロリー|著者|アプリをダウンロード|Copyright)/;
 // 作者さんのお知らせ（話題入りのお礼など）は手順ではない
@@ -386,9 +390,9 @@ function splitPaste(raw, onlyHow) {
 function recipeText(r) {
   const p = ['【料理名】' + showName(r)];
   const only = !lines(r.ing).length && !lines(r.how).length;
-  if (r.serv && !only) p.push('【何人分】' + r.serv);
-  if (lines(r.ing).length) p.push('【材料】\n' + lines(r.ing).join('\n'));
-  if (lines(r.how).length) p.push('【作り方】\n' + steps(r.how).join('\n'));
+  if (r.serv && !only) p.push('【何人分】' + half(r.serv));
+  if (lines(r.ing).length) p.push('【材料】\n' + lines(half(r.ing)).join('\n'));
+  if (lines(r.how).length) p.push('【作り方】\n' + steps(half(r.how)).join('\n'));
   if (r.url) p.push('【リンク】' + r.url);
   return p.join('\n');
 }
@@ -438,7 +442,7 @@ const DEF = {
   tags: ['ホットクック', '炊飯器', 'ホットプレート', '作り置き'].map((name, i) => ({ id: 't' + (i + 1), name })),
   words: { auto: true, list: DEF_WORDS },
   kago: { recipes: [], items: [] },
-  bk: { lastAt: 0, changes: 0, dirty: false, next: 5, days: 0, lastDay: '', tidy: false, memo: '' },
+  bk: { lastAt: 0, dirty: false, rem: 5, days: 0, lastDay: '', tidy: false, memo: '' },
   flags: { howto: 0, knows: false, installed: false, askedInstall: false, msg: 'これ美味しかったから作ってみてー' }
 };
 let R = [], K = {};
@@ -467,9 +471,10 @@ async function safe(fn) {
   }
 }
 const setK = (k) => safe(() => dbWrite([['kv', k, K[k]]]));
-// レシピを保存。count は「登録・編集」の件数（お知らせ用）
-async function putRecipes(list, count = 0, extra = []) {
-  const bk = { ...K.bk, dirty: true, changes: K.bk.changes + count };
+// まだバックアップしていないレシピ（捨てたものは数えない。同じレシピを何度直しても1件）
+const unsaved = () => live().filter((r) => Math.max(r.createdAt || 0, r.updatedAt || 0) > K.bk.lastAt).length;
+async function putRecipes(list, _count = 0, extra = []) {
+  const bk = { ...K.bk, dirty: true };
   const ok = await safe(() => dbWrite([...list.map((r) => ['recipes', r.id, r]), ...extra, ['kv', 'bk', bk]]));
   if (!ok) return false;
   K.bk = bk;
@@ -646,7 +651,7 @@ function found() {
     && q.every((w) => fold(showName(r) + '\n' + r.ing).includes(w)));
 }
 function card(r) {
-  const c = catOf(r), ing = lines(r.ing).filter((l) => !isHead(l)).map((l) => bare(splitIng(l).name)).join('、');
+  const c = catOf(r), ing = lines(half(r.ing)).filter((l) => !isHead(l)).map((l) => bare(splitIng(l).name)).join('、');
   return `<div class="rc"><button class="go" data-a="go" data-v="/r/${r.id}">
     ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span class="no">${r.url && !ing ? 'リンク' : '写真なし'}</span>`}
     <span class="tx"><span class="nm zen${showName(r).length > 11 ? ' long' : ''}">${esc(showName(r))}</span>
@@ -813,7 +818,7 @@ async function readPage(now, onlyHow) {
   if (!o.ing && !o.how) { toast('コピーした中に、' + (onlyHow ? '作り方' : '材料') + 'がなさそうです', 4000); return undefined; }
   if (p.name && !String(now.name || '').trim()) o.name = p.name;
   if (K.words.auto) for (const k of ['ing', 'how']) if (o[k]) { const x = tidy(o[k]); o[k] = x.text; x.found.forEach((f) => { if (!fixed.includes(f)) fixed.push(f); }); }
-  const box = (name, ls) => `<div><b class="zen">${name}</b><div class="card" style="margin-top:6px">${ls.map((l) => `<div class="li">${esc(l)}</div>`).join('')}</div></div>`;
+  const box = (name, ls) => `<div><b class="zen">${name}</b><div class="card" style="margin-top:6px">${ls.map((l) => `<div class="li">${esc(half(l))}</div>`).join('')}</div></div>`;
   const ok = await ask({ title: 'この内容を入れますか？', html: `<div class="stack" style="max-height:48vh;overflow:auto;gap:12px">${o.name ? box('料理名', [o.name]) : ''}${o.ing ? box('材料', lines(o.ing)) : ''}${o.how ? box('作り方', steps(o.how).map((x, i) => (i + 1) + '. ' + x)) : ''}</div>${fixed.length ? `<p class="sub">書き方をそろえました：${esc(fixed.join('、'))}</p>` : ''}`, yes: '入れる' });
   return ok ? o : undefined;
 }
@@ -955,7 +960,7 @@ const link = (u) => /^https?:\/\//i.test(u) ? esc(u) : '#';
 SCREENS.r = (id) => {
   const r = byId(id);
   if (!r || r.deletedAt) return swap('/');
-  const c = catOf(r), ing = lines(r.ing), st = steps(r.how), only = r.url && !st.length;
+  const c = catOf(r), ing = lines(half(r.ing)), st = steps(half(r.how)), only = r.url && !st.length;
   const ph = r.photos || [], pics = (k) => ph.slice(1).filter((p) => (k === 'last' ? p.pos === 'last' || !(+p.pos >= 1 && +p.pos <= st.length) : String(p.pos) === String(k))).map((p) => `<img data-p="${p.id}" data-a="zoom" data-v="${p.id}" alt="手順の写真（さわると大きくなります）">`).join('');
   ui.on = ui.on || {};
   const items = ing.map((l, i) => ({ i, hd: isHead(l), l, ...splitIng(l) }));
@@ -971,7 +976,7 @@ SCREENS.r = (id) => {
       ${ui.msg ? `<div class="note undo" aria-live="polite"><span>${esc(ui.msg)}</span>${ui.undo ? '<button class="link" data-a="undo">取り消す</button>' : ''}</div>` : ''}
       ${r.made.length ? `<div class="dates"><span>作った日</span>${r.made.map((d) => `<button data-a="askDay" data-v="${d}">${dayText(d)}</button>`).join('')}</div>` : ''}
       ${ui.ask ? askBox('作った日から' + dayText(ui.ask) + 'を消しますか？', '消す', 'delDay', ui.ask) : ''}</div>
-    <div class="stack"><div style="display:flex;align-items:center;justify-content:space-between;min-height:44px"><h2 class="sec">材料${r.serv && ing.length ? `<span style="font-family:'Kosugi Maru',sans-serif;font-weight:400;font-size:14px;margin-left:8px">${esc(r.serv)}</span>` : ''}</h2>${ing.length ? `<button class="mini${ui.buy ? ' on' : ''}" data-a="buy" aria-pressed="${!!ui.buy}">${ui.buy ? 'とじる' : '買うものを選ぶ'}</button>` : ''}</div>
+    <div class="stack"><div style="display:flex;align-items:center;justify-content:space-between;min-height:44px"><h2 class="sec">材料${r.serv && ing.length ? `<span style="font-family:'Kosugi Maru',sans-serif;font-weight:400;font-size:14px;margin-left:8px">${esc(half(r.serv))}</span>` : ''}</h2>${ing.length ? `<button class="mini${ui.buy ? ' on' : ''}" data-a="buy" aria-pressed="${!!ui.buy}">${ui.buy ? 'とじる' : '買うものを選ぶ'}</button>` : ''}</div>
       ${ing.length ? `<div class="card">${items.map((x) => x.hd ? `<div class="li hd">${esc(x.l)}</div>` : `<${ui.buy ? 'label' : 'div'} class="li">${ui.buy ? `<input type="checkbox" data-c="chk" data-v="${x.i}"${ui.on[x.i] ? ' checked' : ''}>` : ''}<span class="n">${esc(x.name)}</span><span class="a">${esc(x.amount)}</span></${ui.buy ? 'label' : 'div'}>`).join('')}</div>
         ${ui.buy ? `<button class="pri" data-a="put">${n ? n + '品をかごに入れる' : 'かごに入れる'}</button><p class="sub" style="text-align:center" aria-live="polite">${esc(ui.note || (n ? '' : '買うものにチェックをつけてね'))}</p>` : ''}`
       : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">${r.url ? '元のページで「すべて選択」→「コピー」してから、' : '材料をコピーしてから、'}下のボタンを押してね。</span></div><button class="wht" data-a="pasteIng">コピーした材料・作り方を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
@@ -1038,7 +1043,7 @@ function addKago(r, sel) {
   if (!g.recipes.some((x) => x.id === r.id)) g.recipes.push({ id: r.id, name: showName(r) });
   return n;
 }
-const amountOf = (i) => i.from.map((f) => f.a).filter(Boolean).join('＋');
+const amountOf = (i) => i.from.map((f) => half(f.a)).filter(Boolean).join('＋');
 const HOLD = 3000; // チェックしてから消えるまで（ミリ秒）
 let kagoT = 0;
 function settleKago() { // チェックして時間がたったものを「買ったもの」へ
@@ -1259,7 +1264,7 @@ async function doBackup() {
   } else ok = download(b.file);
   if (!ok) { toast('保存をやめました'); return; }
   const day = dayKey(), first = K.bk.lastDay !== day, days = K.bk.days + (first ? 1 : 0);
-  K.bk = { ...K.bk, lastAt: b.at, changes: 0, next: 5, dirty: false, lastDay: day, days: days >= 5 ? 0 : days, tidy: K.bk.tidy || days >= 5 };
+  K.bk = { ...K.bk, lastAt: b.at, rem: 5, dirty: false, lastDay: day, days: days >= 5 ? 0 : days, tidy: K.bk.tidy || days >= 5 };
   await setK('bk');
   toast('バックアップを保存しました');
   if (path === '/backup') redraw();
@@ -1303,15 +1308,17 @@ async function restore(b) {
   }
   const fix = (id) => fresh ? id : map[id] || '';
   const list = b.recipes.map((r) => ({ ...newRecipe(pickF(r)), ...r, ...pickF(r), cat: fix(r.cat), tags: (r.tags || []).map(fix).filter(Boolean), made: Array.isArray(r.made) ? r.made : [], thumb: /^data:image\//.test(r.thumb) ? r.thumb : '', deletedAt: 0 }));
+  // からっぽのスマホに戻したときは、そのファイルが「前回のバックアップ」になる
+  const bk = fresh ? { ...K.bk, lastAt: h.at || 0, dirty: false } : { ...K.bk, dirty: true };
   ops.push(['kv', 'cats', cats], ['kv', 'tags', tags]);
-  if (!await safe(() => dbWrite([...ops, ...b.photos.map(([id, p]) => ['photos', id, p]), ...list.map((r) => ['recipes', r.id, r]), ['kv', 'bk', { ...K.bk, dirty: true }]]))) return false;
-  K.cats = cats; K.tags = tags; K.bk.dirty = true; R.push(...list);
+  if (!await safe(() => dbWrite([...ops, ...b.photos.map(([id, p]) => ['photos', id, p]), ...list.map((r) => ['recipes', r.id, r]), ['kv', 'bk', bk]]))) return false;
+  K.cats = cats; K.tags = tags; K.bk = bk; R.push(...list);
   return true;
 }
 SCREENS.backup = () => {
   const k = K.bk, b = ui.b;
   put(head('バックアップ', '設定', '/settings') + `<div class="body" style="gap:26px"><div class="stack" style="gap:14px"><h2 style="font-size:17px">バックアップを保存する</h2>
-    <div class="card stack" style="padding:16px"><div class="kv"><span>前回</span><span>${k.lastAt ? timeText(k.lastAt) : 'まだありません'}</span></div><div class="kv"><span>そのあとの登録と編集</span><span>${k.changes}件</span></div></div>
+    <div class="card stack" style="padding:16px"><div class="kv"><span>前回</span><span>${k.lastAt ? timeText(k.lastAt) : 'まだありません'}</span></div><div class="kv"><span>まだ保存していないレシピ</span><span>${unsaved()}件</span></div></div>
     <div class="stack"><label class="lab" for="sv">保存先のメモ</label><input class="in" id="sv" value="${esc(k.memo)}" placeholder="どこに保存したか書いておけます" data-i="memo"></div>
     <button class="pri" style="font-size:16px" data-a="save">バックアップを保存する</button><p class="sub">写真もいっしょに入ります。保存先は、次に出る画面で選べます。</p><p class="beige" style="font-size:13px;padding:12px 14px">ファイルの名前<br>${esc(bkName())}</p></div>
     <div class="stack" style="gap:14px;padding-top:24px;border-top:1px solid #EFE4D5"><h2 style="font-size:17px">バックアップから戻す</h2><button class="wht" data-a="pick">ファイルを選ぶ</button>
@@ -1328,11 +1335,12 @@ SCREENS.backup = () => {
 };
 // 登録と編集が5件たまったら知らせる
 async function remind() {
-  if (K.bk.changes < K.bk.next) return;
+  if (K.bk.rem > unsaved() + 5) K.bk.rem = unsaved() + 5; // 捨てて減ったときは、次のお知らせも近づける
+  if (unsaved() < K.bk.rem) return;
   await new Promise((r) => setTimeout(r, 900));
   if (dlg || form) return;
-  if (await ask({ title: 'そろそろバックアップしませんか？', text: '登録と編集が' + K.bk.changes + '件たまりました。', no: 'あとで', yes: '保存する' })) { doBackup(); return; }
-  K.bk.next = K.bk.changes + 5; setK('bk');
+  if (await ask({ title: 'そろそろバックアップしませんか？', text: 'まだ保存していないレシピが' + unsaved() + '件あります。', no: 'あとで', yes: '保存する' })) { doBackup(); return; }
+  K.bk.rem = unsaved() + 5; setK('bk');
 }
 
 // ===== 12 ごみ箱 =====
