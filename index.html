@@ -124,6 +124,12 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 .foot{position:sticky;bottom:0;margin-top:auto;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid #EFE4D5;background:#FFFDF9}
 .kg{min-height:54px;font-size:17px}
 .kg.ck .n,.kg.ck .a{opacity:.5}.kg.ck .n{text-decoration:line-through}
+.pl{width:100%;min-height:48px;padding:8px 14px;border:1px solid #E3D5C2;border-radius:12px;background:#FFF;display:flex;align-items:center;gap:10px;text-align:left;flex:none}
+.pl span{flex:1;min-width:0}
+.pl i{width:14px;height:14px;border-radius:7px;flex:none}
+.pl svg{visibility:hidden;flex:none}
+.pl[aria-pressed=true]{background:#F3EBDF;border-color:#F3EBDF}
+.pl[aria-pressed=true] svg{visibility:visible}
 /* 設定 */
 .set{width:100%;min-height:66px;padding:10px 0;display:flex;align-items:center;gap:12px;text-align:left;border-top:1px dashed #E3D5C2}
 .set:first-child{border-top:0}
@@ -177,7 +183,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2026-12-27 22:53';
+const VERSION = '2026-12-27 23:43';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1053,6 +1059,48 @@ function settleKago() { // チェックして時間がたったものを「買�
   if (nextAt < Infinity) kagoT = setTimeout(settleKago, nextAt - Date.now() + 20);
   if (hit) { setK('kago'); if (path === '/kago') redraw(); }
 }
+// ----- パンダ（お買い物リスト）に追加 -----
+// 同じスマホにあるお買い物リストのデータ。形は変えず、選んだリストの品だけを足す
+const PANDA = 'yumeListData';
+function readPanda() {
+  try { const d = JSON.parse(localStorage.getItem(PANDA)); return d && Array.isArray(d.lists) && d.lists.length && d.lists.every((l) => l && l.id && Array.isArray(l.items)) ? d : null; } catch { return null; }
+}
+const pandaKey = (t) => itemKey(buyName(splitIng(String(t || '').trim()).name));
+// list に足す。同じ品がまだ買われずに残っていれば、その行に量を書き足す
+function addToPanda(list, goods) {
+  const fresh = [];
+  for (const g of goods) {
+    const same = [...fresh, ...list.items].find((x) => !x.done && pandaKey(x.text) === g.key);
+    if (same) { if (g.amount) { const t = same.text.trim(); same.text = t + (splitIng(t).amount ? '＋' : ' ') + g.amount; } continue; }
+    fresh.push({ id: newId(), text: (g.name + ' ' + g.amount).trim(), done: false, starred: (Array.isArray(list.favorites) ? list.favorites : []).some((f) => f.text === g.name) });
+  }
+  list.items = [...fresh, ...list.items];
+}
+async function sendPanda() {
+  const d = readPanda();
+  if (!d) return redraw();
+  const items = K.kago.items.filter((i) => !i.done && !i.at);
+  if (!items.length) return toast('追加する品がありません');
+  // 前にパンダへ入れた分は、2回入れない
+  let again = false, goods = items.filter((i) => i.from.some((f) => !f.sent));
+  if (!goods.length) {
+    if (!await ask({ title: 'もうパンダに追加してあります', text: 'もう一度追加しますか？ 量も、もう一度書き足します。', yes: '追加する' })) return;
+    again = true; goods = items;
+  }
+  let to = d.lists.some((l) => l.id === K.flags.panda) ? K.flags.panda : d.lists[0].id;
+  const p = ask({ title: `パンダに${goods.length}品を追加しますか？`, html: `<p style="font-size:14px">どのリストに入れますか？</p><div class="stack" style="max-height:44vh;overflow:auto">${d.lists.map((l) => `<button class="pl" data-l="${esc(l.id)}" aria-pressed="${l.id === to}"><i style="background:${/^#[0-9a-f]{3,8}$/i.test(l.color) ? l.color : '#E3D0B5'}"></i><span>${esc(l.name)}</span>${svg(18, 16, '<path d="M3 8.5 6.5 12 13 4.5"/>')}</button>`).join('')}</div>`, yes: '追加する' });
+  $$('.dlg [data-l]').forEach((b) => { b.onclick = () => { to = b.dataset.l; $$('.dlg [data-l]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; });
+  if (!await p) return;
+  const now = readPanda(), list = now && now.lists.find((l) => l.id === to); // 書く直前に、いちばん新しいものを読む
+  if (!list) { toast('リストが見つかりませんでした。もう一度押してみてください', 4000); return redraw(); }
+  addToPanda(list, goods.map((i) => ({ key: i.key, name: i.name, amount: i.from.filter((f) => again || !f.sent).map((f) => half(f.a)).filter(Boolean).join('＋') })));
+  try { localStorage.setItem(PANDA, JSON.stringify(now)); } catch (e) { console.error(e); toast('パンダに追加できませんでした', 4000); return; }
+  goods.forEach((i) => i.from.forEach((f) => { f.sent = true; }));
+  K.flags.panda = to;
+  await setK('kago'); await setK('flags');
+  if (await ask({ title: 'パンダに追加しました', text: 'かごを空にしますか？' + (K.kago.items.some((i) => i.done) ? '「買ったもの」も消えます。' : ''), no: '残しておく', yes: '空にする' })) await emptyKago();
+}
+async function emptyKago() { clearTimeout(kagoT); K.kago = { recipes: [], items: [] }; await setK('kago'); redraw(); toast('かごを空にしました'); }
 SCREENS.kago = () => {
   const g = K.kago, todo = g.items.filter((i) => !i.done), done = g.items.filter((i) => i.done);
   put(head('かご', '一覧', '/') + `<div class="body" style="gap:14px;padding-top:16px">
@@ -1061,7 +1109,7 @@ SCREENS.kago = () => {
     ${done.length ? `<div class="beige" style="padding:0 14px"><button style="width:100%;height:48px;font-size:14px;display:flex;align-items:center;justify-content:space-between" data-a="open" aria-expanded="${!!ui.open}"><span>買ったもの　${done.length}品</span><span class="sub">${ui.open ? 'とじる' : '見る'}</span></button>
       ${ui.open ? done.map((i) => `<div class="li" style="border-top:1px dashed #E3D5C2"><span class="n">${esc(i.name)}</span><button class="link" data-a="undo" data-v="${i.id}">リストに戻す</button></div>`).join('') : ''}</div>` : ''}
     ${g.items.length ? '<button class="mini center" data-a="empty">かごを空にする</button>' : ''}</div>
-    ${todo.length ? '<div class="foot"><button class="pri" style="font-size:16px" data-a="go" data-v="/send">コピー ／ LINEで送る</button></div>' : ''}`);
+    ${todo.length ? `<div class="foot">${readPanda() ? '<div class="row"><button class="wht zen" style="min-height:52px;border-radius:27px;padding:6px 8px" data-a="go" data-v="/send">コピー ／ LINE</button><button class="pri" style="font-size:16px;padding:6px 8px" data-a="panda">パンダに追加</button></div>' : '<button class="pri" style="font-size:16px" data-a="go" data-v="/send">コピー ／ LINEで送る</button>'}</div>` : ''}`);
   acts.back = () => home('');
   acts.chk = (id, el) => { const i = g.items.find((x) => x.id === id); i.at = el.checked ? Date.now() : 0; el.closest('.li').classList.toggle('ck', el.checked); setK('kago'); settleKago(); };
   acts.open = () => { ui.open = !ui.open; redraw(); };
@@ -1070,7 +1118,8 @@ SCREENS.kago = () => {
     if (same) { i.from.forEach((f) => { if (!same.from.some((y) => y.rid === f.rid && y.a === f.a)) same.from.push(f); }); g.items = g.items.filter((x) => x !== i); } else { i.done = false; i.at = 0; }
     setK('kago'); redraw();
   };
-  acts.empty = async () => { if (await ask({ title: 'かごを空にしますか？', text: '材料と「買ったもの」が全部消えます。', yes: '空にする' })) { clearTimeout(kagoT); K.kago = { recipes: [], items: [] }; await setK('kago'); redraw(); toast('かごを空にしました'); } };
+  acts.empty = async () => { if (await ask({ title: 'かごを空にしますか？', text: '材料と「買ったもの」が全部消えます。', yes: '空にする' })) await emptyKago(); };
+  acts.panda = sendPanda;
   settleKago();
 };
 
