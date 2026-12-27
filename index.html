@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFDF9">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ごはんどうしよ">
+<title>ごはんどうしよ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#FFFDF9;color:#6B5646;font-family:'Kosugi Maru',sans-serif;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:0;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
+h1,h2,p,ol,figure{margin:0;padding:0}
+a{color:#6B5646}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.zen,h1,h2{font-family:'Zen Maru Gothic',sans-serif;font-weight:700}
+.sub{font-size:13px;color:#7D6A57}
+.head{height:56px;flex:none;padding:0 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #EFE4D5;background:#FFFDF9;position:sticky;top:0;z-index:5}
+.head.plain{border:0}
+.head h1{font-size:18px}
+.back,.side{min-width:84px;height:44px;padding:0 6px;display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
+.body{padding:20px 20px calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.lab{font-size:14px}
+.in{width:100%;height:48px;border:1px solid #E3D5C2;border-radius:12px;background:#FFF;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+textarea.in{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;display:block}
+.in:focus,.br input:focus,.pos:focus{outline:2px solid #E6C462;outline-offset:0}
+.br input:focus{border-radius:10px}
+.dlg>div:focus,h1:focus{outline:none}
+.in::placeholder{color:#8A7663;opacity:1}
+.pri{width:100%;min-height:52px;padding:6px 16px;border-radius:27px;background:#F6CF68;color:#4F3E31;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center}
+.wht{width:100%;min-height:50px;padding:6px 16px;border:1px solid #E3D5C2;border-radius:26px;background:#FFF;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.mini{height:44px;padding:0 16px;border:1px solid #E3D5C2;border-radius:22px;background:#FFF;font-size:14px;white-space:nowrap}
+.mini.on{background:#F3EBDF}
+.link{height:44px;padding:0 8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.center{align-self:center}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.card{background:#FFF;border:1px solid #EFE4D5;border-radius:16px;padding:4px 14px}
+.beige{background:#F8F1E6;border-radius:16px;padding:16px}
+.beige .row,.ask .row{margin-top:12px}
+.two{height:46px;border-radius:23px;border:1px solid #E3D5C2;background:#FFF;font-size:15px;padding:0 8px}
+.two.y{border:0;background:#F6CF68;color:#4F3E31}
+.two.pink{background:#F6DDD6;border-color:#E9C6BC}
+.ask{padding:15px;border-radius:16px;background:#F8F1E6}
+/* 一覧 */
+.top{padding:12px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #EFE4D5;background:#FFFDF9}
+.top .ttl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-right:-6px}
+.top h1{font-size:22px;line-height:1.35}
+.ico{position:relative;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center}
+.badge{position:absolute;top:1px;right:0;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#6B5646;color:#FFFDF9;font-size:12px;line-height:19px;text-align:center}
+.search{flex:1;min-width:0;height:44px;border-radius:22px;padding:0 18px}
+.round{width:44px;height:44px;flex:none;border:1px solid #E3D5C2;border-radius:22px;background:#FFF;display:flex;align-items:center;justify-content:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.scroll::-webkit-scrollbar{display:none}
+.cat,.tag{flex:none;min-height:44px;padding:0 14px;border:1px solid #E3D5C2;border-radius:12px;background:#FFF;font-size:15px;white-space:nowrap}
+.tag{border-radius:22px;font-size:14px;padding:0 13px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.wrap .cat{font-size:14px;padding:0 13px}
+.wrap .cat,.wrap .tag{white-space:normal}
+.cat.sel,.tag.sel{background:#F6CF68!important}
+.cat.add,.tag.add{border:0;background:#FBEBC0}
+.list{padding:14px 16px calc(100px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.rc{display:flex;height:136px;background:#FFF;border:1px solid #EFE4D5;border-radius:16px;overflow:hidden}
+.rc .go{flex:1;min-width:0;display:flex;text-align:left;align-items:flex-start}
+.rc img,.rc .no{width:103px;height:114px;margin:10px 0 0 10px;border-radius:12px;object-fit:cover;flex:none}
+.rc .no{background:#F8F1E6;display:flex;align-items:center;justify-content:center;font-size:13px;color:#7D6A57}
+.rc .tx{flex:1;min-width:0;padding:13px 0 0 14px;display:flex;flex-direction:column;gap:7px}
+.rc .nm{font-size:17px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rc .chips{display:flex;gap:5px;overflow:hidden}
+.rc .ing{font-size:13px;line-height:1.5;color:#7D6A57;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rc .long+.chips+.ing{-webkit-line-clamp:1}
+.chip{font-size:12px;line-height:1;white-space:nowrap;padding:5px 7px;border-radius:10px;background:#F3EBDF}
+.big .chip{font-size:13px;padding:7px 10px;border-radius:12px;white-space:normal}
+.heart{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center}
+.fab{position:fixed;right:max(18px,calc(50vw - 262px));bottom:calc(22px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:30px;background:#F6CF68;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(107,86,70,.22);z-index:6}
+.empty{margin:40px 0;text-align:center}
+/* 写真 */
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{width:100%;height:104px;border:1px solid #E3D5C2;border-radius:14px;background:#F8F1E6;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden}
+.slot img{width:100%;height:100%;object-fit:cover}
+.cap{font-size:13px;text-align:center}
+.pos{width:100%;height:44px;border:1px solid #E3D5C2;border-radius:12px;background:#FFF;padding:0 6px;font-size:14px}
+/* レシピ */
+.cover{width:100%;height:236px;object-fit:cover;display:block;background:#F8F1E6}
+.big h1{font-size:24px;line-height:1.35;flex:1;min-width:0}
+.note{padding:11px 14px;border-radius:12px;background:#E6F3ED;font-size:13px}
+.undo{padding:0 6px 0 14px;display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.dates{display:flex;align-items:center;flex-wrap:wrap;font-size:13px;color:#7D6A57}
+.dates button{height:44px;padding:0 8px}
+.li{min-height:46px;padding:8px 0;display:flex;align-items:center;gap:12px;border-top:1px dashed #E3D5C2;font-size:16px;line-height:1.45}
+.li:first-child{border-top:0}
+.li .n{flex:1;min-width:0}
+.li .a{color:#7D6A57;font-size:15px;max-width:50%;text-align:right}
+.li.hd{font-size:14px;color:#7D6A57;min-height:38px}
+input[type=checkbox]{width:24px;height:24px;flex:none;margin:0;accent-color:#8FCDB6}
+.how{padding-left:28px;display:flex;flex-direction:column;gap:12px;font-size:16px}
+.how img,.last img{width:auto;max-width:100%;max-height:70vh;border-radius:14px;margin-top:8px;display:block}
+.memo{white-space:pre-wrap}
+.sec{font-size:18px}
+/* かご */
+.foot{position:sticky;bottom:0;margin-top:auto;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid #EFE4D5;background:#FFFDF9}
+.kg{min-height:54px;font-size:17px}
+.kg.ck{opacity:.5}.kg.ck .n{text-decoration:line-through}
+/* 設定 */
+.set{width:100%;min-height:66px;padding:10px 0;display:flex;align-items:center;gap:12px;text-align:left;border-top:1px dashed #E3D5C2}
+.set:first-child{border-top:0}
+.set span{flex:1;display:flex;flex-direction:column;gap:3px;font-size:16px}
+.set small{font-size:13px;color:#7D6A57}
+.kv{display:flex;justify-content:space-between;gap:12px}.kv>:first-child{color:#7D6A57;flex:none}
+.br{border-top:1px dashed #E3D5C2}.br:first-child{border-top:0}
+.br .l{min-height:58px;display:flex;align-items:center}
+.br input{flex:1;min-width:0;height:44px;border:0;background:transparent;padding:0 4px;font-size:16px}
+.dot{width:36px;height:44px;flex:none;display:flex;align-items:center;justify-content:center}
+.dot i{width:18px;height:18px;border-radius:9px}
+.ar{width:44px;height:44px;flex:none;border:3px solid #FFF;border-radius:22px;background:#FBEBC0;display:flex;align-items:center;justify-content:center}
+.ar:disabled{opacity:.35}
+.ar.del{margin-left:14px}
+.pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px 4px 14px}
+.pal button{height:44px;display:flex;align-items:center;justify-content:center}
+.pal i{width:30px;height:30px;border-radius:15px;border:3px solid #FFF}
+/* 案内 */
+.steps{list-style:none;display:flex;flex-direction:column;gap:22px}
+.num{width:32px;height:32px;flex:none;border-radius:16px;background:#F6CF68;color:#4F3E31;font-size:16px;line-height:32px;text-align:center}
+.st{display:flex;gap:12px;align-items:flex-start}
+.st div{flex:1;padding-top:3px}
+.st b{display:block;font-size:16px;line-height:1.5}
+.pic{height:92px;margin-top:10px;border:1px solid #EFE4D5;border-radius:16px;background:#FFF;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 16px}
+.pic .ring{width:48px;height:48px;border-radius:24px;background:#F6CF68;display:flex;align-items:center;justify-content:center;flex:none}
+.pic .pill{height:48px;padding:0 18px;border-radius:14px;background:#F6CF68;color:#4F3E31;font-size:15px;display:flex;align-items:center;gap:10px}
+.pic .fd{flex:1;min-width:0;height:38px;border:1px solid #E3D5C2;border-radius:10px;padding:0 12px;display:flex;align-items:center;font-size:14px;color:#7D6A57}
+.pic .bt{height:38px;padding:0 20px;border-radius:19px;background:#F6CF68;color:#4F3E31;font-size:14px;display:flex;align-items:center;flex:none}
+.pic .ap{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none;font-size:12px;line-height:1.2}
+.pic .ap i{width:46px;height:46px;border-radius:23px;background:#F1E8DA}
+.pic .ap u{width:34px;height:6px;border-radius:3px;background:#F1E8DA}
+.pic .ap img{width:46px;height:46px;border-radius:23px;outline:3px solid #F6CF68;outline-offset:2px}
+/* 重ねて出すもの */
+.dlg{position:fixed;inset:0;background:rgba(255,253,249,.8);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+.dlg>div{width:100%;max-width:400px;max-height:88vh;overflow:auto;background:#FFF;border:1px solid #EFE4D5;border-radius:20px;box-shadow:0 6px 24px rgba(107,86,70,.2);padding:22px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{font-size:18px;line-height:1.5}
+.view{position:fixed;inset:0;background:#FFFDF9;z-index:40;overflow:auto}
+.view img{display:block;width:100%;min-height:0;margin:auto}
+.view.zoom img{width:220%;max-width:none}
+.view button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:41}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);padding:12px 20px;border-radius:24px;background:#E6F3ED;border:1px solid #CFE8DC;color:#4F3E31;font-size:14px;text-align:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="picker" type="file" accept="image/*" multiple hidden>
+<input id="filePicker" type="file" hidden>
+<script>
+'use strict';
+// ===== 文章をあつかう道具 =====
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lines = (s) => String(s || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+const URL_RE = /https?:\/\/[^\s"'<>「」『』（）【】、。]+/;
+const findUrl = (s) => { const m = String(s || '').match(URL_RE); return m ? m[0] : ''; };
+const noUrl = (s) => String(s || '').replace(new RegExp(URL_RE, 'g'), ' ').replace(/\s+/g, ' ').trim();
+
+const SITES = [
+  [/(^|\.)kurashiru\.com$/, 'クラシル'], [/(^|\.)cookpad\.com$/, 'クックパッド'], [/(^|\.)(x|twitter)\.com$|^t\.co$/, 'X'],
+  [/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)youtube\.com$|^youtu\.be$/, 'YouTube'], [/(^|\.)tiktok\.com$/, 'TikTok'],
+  [/(^|\.)delishkitchen\.tv$/, 'デリッシュキッチン'], [/^recipe\.rakuten\.co\.jp$/, '楽天レシピ'], [/^park\.ajinomoto\.co\.jp$/, '味の素パーク'],
+  [/(^|\.)oceans-nadia\.com$/, 'Nadia'], [/(^|\.)kyounoryouri\.jp$/, 'みんなのきょうの料理'], [/(^|\.)macaro-ni\.jp$/, 'macaroni'],
+  [/(^|\.)lettuceclub\.net$/, 'レタスクラブ'], [/(^|\.)orangepage\.net$/, 'オレンジページ'], [/(^|\.)kikkoman\.co(m|\.jp)$/, 'キッコーマン'],
+  [/(^|\.)mizkan\.co\.jp$/, 'ミツカン'], [/(^|\.)threads\.(net|com)$/, 'Threads'], [/(^|\.)note\.com$/, 'note']
+];
+function siteName(url) {
+  try {
+    const h = new URL(url).hostname;
+    const s = SITES.find((x) => x[0].test(h));
+    return s ? s[1] : h.replace(/^www\./, '');
+  } catch { return ''; }
+}
+const showName = (r) => r.name || (r.url ? '名前なし（' + siteName(r.url) + '）' : '名前なし');
+// サイトが付ける飾り（「｜クラシル」など）をとる
+const cleanName = (s) => noUrl(s).replace(/\s*[|｜]\s*[^|｜]*$/, '').replace(/^[・●■◆\-*\s]+/, '').trim().slice(0, 60);
+
+// ----- 表記をそろえる -----
+const TIDY = [
+  [/醤油|醬油|しょう油|正油|ショウユ/g, 'しょうゆ'], [/味醂|ミリン/g, 'みりん'], [/料理酒|お酒/g, '酒'], [/さとう(?!きび)/g, '砂糖'], [/お酢/g, '酢'],
+  [/人参|ニンジン/g, 'にんじん'], [/玉葱|玉ネギ|たまねぎ|タマネギ/g, '玉ねぎ'], [/長葱|長ネギ/g, '長ねぎ'], [/牛蒡|ゴボウ/g, 'ごぼう'],
+  [/大蒜|ニンニク/g, 'にんにく'], [/生姜|ショウガ/g, 'しょうが'], [/胡麻/g, 'ごま'], [/椎茸|シイタケ/g, 'しいたけ'],
+  [/胡椒|コショウ/g, 'こしょう'], [/じゃが芋|ジャガイモ|ジャガ芋/g, 'じゃがいも'], [/茄子/g, 'なす'], [/玉子(?!豆腐)/g, '卵'],
+  [/大匙/g, '大さじ'], [/小匙/g, '小さじ']
+];
+function tidy(s) {
+  const found = [];
+  for (const [re, to] of TIDY) s = s.replace(re, (m) => { const t = m + '→' + to; if (!found.includes(t)) found.push(t); return to; });
+  return { text: s, found };
+}
+// 検索用：カタカナ・ひらがな、大文字・小文字のちがいを気にしない
+const fold = (s) => tidy(String(s || '').normalize('NFKC')).text.toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, '');
+
+// ----- 材料 -----
+const NUM = '[0-9０-９½¼¾⅓⅔]';
+const AMT = '(?:(?:約|各|およそ)?\\s*(?:(?:大さじ|小さじ|大匙|小匙|カップ|計量スプーン)\\s*(?:' + NUM + '|[一二三半])|' + NUM + '|[一二三四五六半](?:本|個|枚|束|袋|片|かけ|丁|切れ|分|パック|缶|玉|株)|少々|少量|適量|適宜|お好み|好みで|ひとつまみ|ひとつかみ|ひとかけ))';
+const RE_SP = new RegExp('^(.+?)[\\s　]*[\\s　…‥:：・]+[\\s　]*(' + AMT + '.*)$');
+const RE_NS = new RegExp('^([^0-9０-９]+?)((?:大さじ|小さじ|大匙|小匙)\\s*' + NUM + '.*|' + NUM + '.*|少々|適量|適宜|少量|ひとつまみ)$');
+const RE_AMT = new RegExp('^' + AMT);
+function splitIng(line) {
+  const l = line.replace(/^[・●○◯◎■□◆▼*\-]\s*/, '').trim();
+  const m = l.match(RE_SP) || l.match(RE_NS);
+  if (m) return { name: m[1].replace(/[\s　…‥:：]+$/, ''), amount: m[2].trim() };
+  const c = l.match(/^(.+?)[\s　]*(?:…+|‥+|[:：])[\s　]*(.+)$/);
+  return c ? { name: c[1], amount: c[2] } : { name: l, amount: '' };
+}
+const isHead = (l) => /^[【〈＜\[［].*[】〉＞\]］]$/.test(l) || /^[■◆▼].*/.test(l) && !splitIng(l).amount;
+// 大さじ・小さじ・少々・適量は、買い物では品名だけにする
+const buyAmount = (a) => /大さじ|小さじ|大匙|小匙|少々|少量|適量|適宜|好み|ひとつまみ|ひとつかみ/.test(a) ? '' : a;
+const buyName = (n) => tidy(n.replace(/^[★☆◇※]+\s*/, '')).text;
+const itemKey = (n) => fold(n.replace(/[（(].*?[）)]/g, '')) || fold(n);
+// コピーした材料：「ちくわ」「4本」と行が分かれていたら1行にする
+function joinIng(text) {
+  const out = []; let serv = '';
+  for (const l of lines(text)) {
+    const h = l.match(/^[【\[■●]*\s*材料\s*[】\]]?\s*(?:[（(【]?\s*([^）)】]*)[）)】]?)?$/);
+    if (h) { if (h[1]) serv = h[1]; continue; }
+    const p = out[out.length - 1];
+    if (RE_AMT.test(l) && !splitIng(l.replace(/^約/, '')).amount.length && p && !splitIng(p).amount && !isHead(p)) out[out.length - 1] = p + ' ' + l;
+    else if (new RegExp('^' + AMT + '[^\\s　]*$').test(l) && p && !splitIng(p).amount && !isHead(p)) out[out.length - 1] = p + ' ' + l;
+    else out.push(l);
+  }
+  return { text: out.join('\n'), serv };
+}
+// 手順の頭の番号（1. ① など）は画面で番号を付けるのでとる。「1.5cm」はそのまま
+const cleanStep = (l) => l.replace(/^(?:手順\s*)?(?:[0-9０-９]{1,2}\s*(?:[.．](?![0-9０-９])|[、)）:：])|[①-⑳])\s*/, '').trim();
+const steps = (how) => lines(how).filter((l) => !/^[0-9０-９]{1,2}$/.test(l)).map(cleanStep).filter(Boolean);
+
+// ----- もらったレシピ・文章から入れる -----
+const MARKS = { '料理名': 'name', 'レシピ名': 'name', '何人分': 'serv', '人数': 'serv', '分量': 'serv', 'カテゴリ': 'cat', 'カテゴリー': 'cat', 'タグ': 'tags', '材料': 'ing', '作り方': 'how', 'つくり方': 'how', '作りかた': 'how', '手順': 'how', 'メモ': 'memo', 'リンク': 'url', 'URL': 'url', '参考ページ': 'url' };
+const KEYS = Object.keys(MARKS).sort((a, b) => b.length - a.length).join('|');
+const RE_M1 = new RegExp('^\\s*【\\s*(' + KEYS + ')\\s*(?:[（(]([^）)]*)[）)])?\\s*】\\s*(.*)$');
+const RE_M2 = new RegExp('^\\s*[■●◆▼◎○#＃\\[［〔<＜《]*\\s*(' + KEYS + ')\\s*(?:[（(]([^）)]*)[）)])?\\s*[\\]］〕>＞》]*\\s*(?:[（(]([^）)]*)[）)])?\\s*[:：]?\\s*$');
+function parseText(text) {
+  const src = String(text || '').split(/\r?\n/);
+  const marked = [];
+  let cur = null, key = '', firstLoose = '', strong = false;
+  for (const raw of src) {
+    const l = raw.trim();
+    const m = l.match(RE_M1), w = m ? null : l.match(RE_M2);
+    const hit = m || w;
+    if (hit) {
+      if (m) strong = true;
+      key = MARKS[hit[1]];
+      if (!cur || (key === 'name' && Object.keys(cur).length)) { cur = {}; marked.push(cur); if (w && key !== 'name' && firstLoose) cur.name = [firstLoose]; }
+      cur[key] = cur[key] || [];
+      const sv = hit[2] || (w && hit[3]);
+      if (sv && key === 'ing') cur.serv = [sv];
+      if (m && hit[3]) cur[key].push(hit[3].trim());
+    } else if (cur) { if (l) cur[key].push(l); }
+    else if (l && !findUrl(l) && !firstLoose) firstLoose = cleanName(l);
+  }
+  if (marked.length && (strong || marked.some((c) => c.ing || c.how))) {
+    const list = marked.map((c) => {
+      const ing = joinIng((c.ing || []).join('\n'));
+      return {
+        name: (c.name || []).join(' ').replace(/^名前なし(（.*）)?$/, '').slice(0, 60), serv: (c.serv || [])[0] || ing.serv, catName: (c.cat || [])[0] || '',
+        tagNames: (c.tags || []).join('、').split(/[、,，\s　]+/).map((t) => t.replace(/^[#＃]/, '')).filter(Boolean),
+        ing: ing.text, how: (c.how || []).filter((l) => !/^[0-9０-９]{1,2}$/.test(l)).map(cleanStep).join('\n'), memo: (c.memo || []).join('\n'), url: findUrl((c.url || []).join(' ')) || ''
+      };
+    }).filter((r) => r.name || r.ing || r.how || r.url);
+    if (list.length) return list;
+  }
+  // 料理名とリンクが並んだ文（LINEの日付や「18:05 名前」はとばす）
+  const ls = lines(text).map((l) => l.replace(/^(?:午前|午後)?\d{1,2}:\d{2}[\s　]+\S+[\s　]+/, '')).filter((l) => !/^\d{4}[./年]\d{1,2}[./月]\d{1,2}/.test(l) && !/^(?:午前|午後)?\d{1,2}:\d{2}$/.test(l));
+  if (!ls.some((l) => findUrl(l))) return [];
+  const only = (l) => findUrl(l) && !cleanName(l);
+  const urlFirst = only(ls[0]) && !findUrl(ls[ls.length - 1]);
+  const out = [], seen = new Set();
+  let name = '';
+  for (const l of ls) {
+    const u = findUrl(l), n = cleanName(l);
+    if (!u) { if (urlFirst) { const p = out[out.length - 1]; if (p && !p.name) p.name = n; } else name = n || name; continue; }
+    if (!seen.has(u)) { seen.add(u); out.push({ name: n || (urlFirst ? '' : name), serv: '', catName: '', tagNames: [], ing: '', how: '', memo: '', url: u }); }
+    name = '';
+  }
+  return out;
+}
+// 送る文
+function recipeText(r) {
+  const p = ['【料理名】' + showName(r)];
+  const only = !lines(r.ing).length && !lines(r.how).length;
+  if (r.serv && !only) p.push('【何人分】' + r.serv);
+  if (lines(r.ing).length) p.push('【材料】\n' + lines(r.ing).join('\n'));
+  if (lines(r.how).length) p.push('【作り方】\n' + steps(r.how).join('\n'));
+  if (r.url) p.push('【リンク】' + r.url);
+  return p.join('\n');
+}
+// 共有で届いたものから、リンクと料理名を取り出す
+function pickShare(d) {
+  const url = findUrl(d.url) || findUrl(d.text) || findUrl(d.title);
+  const name = cleanName(d.title) || lines(d.text).map(cleanName).find(Boolean) || '';
+  return { url, name };
+}
+
+// ===== データ（このスマホの中だけ） =====
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const DB = 'gohandoushiyo';
+let dbp = null;
+function openDB(name = DB, stores = ['recipes', 'photos', 'kv']) {
+  return new Promise((ok, ng) => {
+    const q = indexedDB.open(name, 1);
+    q.onupgradeneeded = () => stores.forEach((s) => q.result.createObjectStore(s));
+    q.onsuccess = () => { q.result.onversionchange = () => { q.result.close(); if (name === DB) dbp = null; }; ok(q.result); };
+    q.onerror = () => ng(q.error);
+  });
+}
+const db = () => dbp || (dbp = openDB().catch((e) => { dbp = null; throw e; }));
+const wait = (q) => new Promise((ok, ng) => { q.onsuccess = () => ok(q.result); q.onerror = () => ng(q.error); });
+async function dbGet(s, k) { return wait((await db()).transaction(s).objectStore(s).get(k)); }
+async function dbAll(s) { return wait((await db()).transaction(s).objectStore(s).getAll()); }
+async function dbKeys(s) { return wait((await db()).transaction(s).objectStore(s).getAllKeys()); }
+// ops: [store, key, value]（value が undefined なら消す）。全部できるか、全部やめるか
+async function dbWrite(ops) {
+  const d = await db();
+  await new Promise((ok, ng) => {
+    const tx = d.transaction([...new Set(ops.map((o) => o[0]))], 'readwrite');
+    tx.oncomplete = ok; tx.onerror = tx.onabort = () => ng(tx.error);
+    for (const [s, k, v] of ops) v === undefined ? tx.objectStore(s).delete(k) : tx.objectStore(s).put(v, k);
+  });
+  rev = Date.now() + '-' + Math.random();
+  try { localStorage.setItem('gohandoushiyo-rev', rev); } catch {}
+}
+let rev = '';
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const COLORS = [['ピンク', '#E5A396', '#F6DDD6'], ['水色', '#9DBDD3', '#DCE8F0'], ['緑', '#9CC596', '#DFEEDD'], ['黄色', '#E6C462', '#F8EBC4'], ['紫', '#C5A3C5', '#EEE0EE'], ['オレンジ', '#EBAA73', '#FBE3CE'], ['ミント', '#86C5AF', '#D9EFE6'], ['青', '#8593C4', '#DDE2F2'], ['茶色', '#B08F73', '#E9DCCF'], ['グレー', '#B5AEA6', '#E8E5E0']];
+const DEF = {
+  title: 'ごはんどうしよ',
+  cats: ['肉料理', '魚料理', '野菜料理', 'ごはん・麺', 'デザート'].map((name, i) => ({ id: 'c' + (i + 1), name, color: i })),
+  tags: ['ホットクック', '炊飯器', 'ホットプレート', '作り置き'].map((name, i) => ({ id: 't' + (i + 1), name })),
+  kago: { recipes: [], items: [] },
+  bk: { lastAt: 0, changes: 0, dirty: false, next: 5, days: 0, lastDay: '', tidy: false, memo: '' },
+  flags: { howto: 0, knows: false, installed: false, askedInstall: false, msg: 'これ美味しかったから作ってみてー' }
+};
+let R = [], K = {};
+async function loadAll() {
+  R = await dbAll('recipes');
+  for (const k of Object.keys(DEF)) { const v = await dbGet('kv', k); K[k] = v === undefined ? structuredCloneSafe(DEF[k]) : (v && typeof v === 'object' && !Array.isArray(v) ? { ...structuredCloneSafe(DEF[k]), ...v } : v); }
+  try { rev = localStorage.getItem('gohandoushiyo-rev') || rev; } catch {}
+}
+const structuredCloneSafe = (o) => JSON.parse(JSON.stringify(o));
+const live = () => R.filter((r) => !r.deletedAt).sort((a, b) => b.createdAt - a.createdAt);
+const byId = (id) => R.find((r) => r.id === id);
+const catOf = (r) => K.cats.find((c) => c.id === r.cat);
+const catBg = (c) => c ? COLORS[c.color % 10][2] : '#F3EBDF';
+const tagsOf = (r) => K.tags.filter((t) => (r.tags || []).includes(t.id));
+
+async function safe(fn) {
+  try { await fn(); return true; } catch (e) {
+    console.error(e);
+    await ask({ title: '保存できませんでした', text: 'スマホの空き容量が足りないかもしれません。写真や使わないアプリを減らしてから、もう一度試してください。', yes: 'わかった', no: null });
+    return false;
+  }
+}
+const setK = (k) => safe(() => dbWrite([['kv', k, K[k]]]));
+// レシピを保存。count は「登録・編集」の件数（お知らせ用）
+async function putRecipes(list, count = 0, extra = []) {
+  const bk = { ...K.bk, dirty: true, changes: K.bk.changes + count };
+  const ok = await safe(() => dbWrite([...list.map((r) => ['recipes', r.id, r]), ...extra, ['kv', 'bk', bk]]));
+  if (!ok) return false;
+  K.bk = bk;
+  for (const r of list) { const i = R.findIndex((x) => x.id === r.id); i < 0 ? R.push(r) : R[i] = r; }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  return true;
+}
+
+// ===== 日付 =====
+const p2 = (n) => String(n).padStart(2, '0');
+const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const dayText = (k) => { const [y, m, d] = k.split('-').map(Number); return (y === new Date().getFullYear() ? '' : y + '年') + m + '月' + d + '日'; };
+const timeText = (t) => { const d = new Date(t); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+
+// ===== 絵 =====
+const svg = (w, box, inner, attr = '') => `<svg width="${w}" height="${w}" viewBox="0 0 ${box} ${box}" aria-hidden="true" fill="none" stroke="#6B5646" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${attr}>${inner}</svg>`;
+const I = {
+  back: svg(18, 18, '<path d="M11.5 3.5 6 9l5.500 5.500"/>'),
+  next: svg(16, 18, '<path stroke="#8A7663" d="M6.5 3.5 12 9l-5.500 5.500"/>'),
+  heart: (on, w = 24) => svg(w, 24, `<path fill="${on ? '#D9857A' : 'none'}" stroke="${on ? '#D9857A' : '#8A7663'}" stroke-width="1.8" d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500Z"/>`),
+  kago: svg(31, 48, '<g stroke-width="2.6"><path d="M12 19.500C12 3 36 3 36 19.500"/><path d="M8 24H40L37.200 38Q36.500 41.500 33 41.500H15Q11.500 41.500 10.800 38Z" fill="#F6CF68"/><rect x="5" y="19.500" width="38" height="6.500" rx="3.250" fill="#F6CF68"/><path stroke="#FFFDF9" d="M17 31v5M24 31v5M31 31v5"/></g>'),
+  set: svg(25, 26, '<g stroke-width="1.9"><path d="M4 8h9M19 8h3M4 18h3M13 18h9"/><circle cx="16" cy="8" r="3" fill="#F6CF68"/><circle cx="10" cy="18" r="3" fill="#F6CF68"/></g>'),
+  plus: svg(26, 20, '<path stroke="#4F3E31" stroke-width="2.2" d="M10 3.500v13M3.500 10h13"/>'),
+  cam: svg(26, 28, '<path stroke-width="1.8" d="M3.500 9h5l2-3h7l2 3h5v13.500h-21Z"/><circle stroke-width="1.8" cx="14" cy="15.500" r="4.300"/>'),
+  send: svg(20, 20, '<g fill="#F6CF68" stroke-width="1.7"><path d="M2.500 9.500 17.500 3l-4 14-4-5.500Z"/><path d="M9.500 11.500 17.500 3" fill="none"/></g>'),
+  up: svg(20, 20, '<path d="M5 12.500l5-5 5 5"/>'), down: svg(20, 20, '<path d="M5 7.500l5 5 5-5"/>'),
+  bin: svg(22, 20, '<g stroke-width="1.7"><path d="M5 6.500l.9 10h8.200l.9-10Z" fill="#F6CF68"/><path d="M3.500 6h13M8 6V3.800h4V6M8.400 9.500v4M11.600 9.500v4"/></g>'),
+  dots: svg(22, 24, '<g fill="#4F3E31" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>'),
+  share: svg(22, 24, '<g stroke="#4F3E31"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="M8.300 10.700 15.700 6.300M8.300 13.300l7.400 4.400"/></g>'),
+  safari: svg(26, 24, '<path stroke="#4F3E31" stroke-width="1.8" d="M8.500 9.500H6v11h12v-11h-2.500M12 15V3.500M8.500 7 12 3.500 15.500 7"/>'),
+  arrow: svg(18, 18, '<path stroke="#8A7663" d="M3 9h12M10.500 4.500 15 9l-4.500 4.500"/>')
+};
+
+// ===== お知らせ・確認 =====
+let toastT = 0;
+function toast(t, ms = 2600) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); }
+let dlg = null;
+// 「やめる」が左、実行が右。返事は true / false、戻るボタンや外側では null
+function ask({ title, text = '', yes = 'はい', no = 'やめる', html = '' }) {
+  if (dlg) dlg.close(null);
+  return new Promise((ok) => {
+    const el = document.createElement('div');
+    el.className = 'dlg';
+    el.innerHTML = `<div role="alertdialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1"><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}${html}
+      ${yes ? `<div class="row">${no ? `<button class="two" data-r="0">${esc(no)}</button>` : ''}<button class="two y" data-r="1">${esc(yes)}</button></div>` : ''}</div>`;
+    const prev = document.activeElement;
+    const me = { close(v) { if (dlg !== me) return; dlg = null; el.remove(); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); ok(v); } };
+    dlg = me;
+    el.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) me.close(b.dataset.r === '1' ? true : b.dataset.r === '0' ? false : b.dataset.r); });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') me.close(null);
+      if (e.key === 'Tab') { const f = $$('button', el); const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+    });
+    document.body.append(el);
+    el.firstChild.focus({ preventScroll: true });
+  });
+}
+const askBox = (q, yes, act, v = '', cls = 'y') => `<div class="ask"><p>${q}</p><div class="row"><button class="two" data-a="noAsk">やめる</button><button class="two ${cls}" data-a="${act}" data-v="${esc(v)}">${yes}</button></div></div>`;
+
+// ===== 画面の移り変わり（スマホの「戻る」も使える） =====
+let path = '/', acts = {}, leave = null, pend = null, viewer = null;
+const depth = () => (history.state && history.state.d) || 0;
+function go(p) { history.replaceState({ ...history.state, d: depth(), y: scrollY }, ''); history.pushState({ d: depth() + 1 }, '', '#' + p); render(); }
+function swap(p) { history.replaceState({ d: depth() }, '', '#' + p); render(); }
+function goBack(parent) { depth() > 0 ? history.back() : swap(parent); }
+// 一覧まで戻ってから、p を開く
+function home(p) { const then = () => { if (p) go(p); }; if (depth() > 0) { pend = then; history.go(-depth()); } else { swap('/'); then(); } }
+addEventListener('popstate', () => {
+  if (viewer) { viewer.remove(); viewer = null; return; }
+  if (dlg) { history.pushState({ d: depth() + 1 }, '', '#' + path); dlg.close(null); return; }
+  const f = pend; pend = null;
+  render();
+  if (f) f();
+});
+const SCREENS = {};
+let ui = {};
+function render(keep) {
+  const next = decodeURI(location.hash.slice(1)) || '/';
+  if (!keep && leave) { const f = leave; leave = null; f(); }
+  const same = next === path;
+  path = next;
+  const [, name = '', arg = ''] = next.split('/');
+  if (!keep) ui = {};
+  const s = SCREENS[name || 'list'] || SCREENS.list;
+  acts = {};
+  const y = keep ? scrollY : (history.state && history.state.y) || 0;
+  const bars = keep ? $$('.scroll').map((x) => x.scrollLeft) : [];
+  s(arg);
+  hydrate();
+  $$('.scroll').forEach((x, i) => { x.scrollLeft = bars[i] ?? (x.id === 'cb' ? F.cx : x.id === 'tb' ? F.tx : 0) ?? 0; });
+  scrollTo(0, y);
+  if (!keep && !same) { const h = $('#app h1'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }
+}
+const redraw = () => render(true);
+const put = (html) => { $('#app').innerHTML = html; };
+const head = (title, back, parent, label = back) => { acts.back = () => goBack(parent); return `<div class="head"><button class="back" data-a="back">${back === 'やめる' ? '' : I.back}${esc(label)}</button><h1>${esc(title)}</h1><span class="side"></span></div>`; };
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.type === 'checkbox') return;
+  const f = acts[el.dataset.a] || common[el.dataset.a];
+  if (f) f(el.dataset.v, el);
+});
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-c]'); if (el && acts[el.dataset.c]) acts[el.dataset.c](el.dataset.v, el); });
+document.addEventListener('input', (e) => { const el = e.target.closest('[data-i]'); if (el && acts[el.dataset.i]) acts[el.dataset.i](el.dataset.v, el); });
+const common = {
+  noAsk: () => { ui.ask = null; redraw(); },
+  go: (v) => go(v),
+  zoom: (id) => openViewer(id)
+};
+
+// ===== 写真 =====
+const urls = new Map();
+async function photoUrl(id) {
+  if (urls.has(id)) return urls.get(id);
+  const p = await dbGet('photos', id);
+  if (!p) return '';
+  if (urls.has(id)) return urls.get(id);
+  const u = URL.createObjectURL(new Blob([p.data], { type: p.type }));
+  urls.set(id, u);
+  return u;
+}
+function hydrate() {
+  $$('img[data-p]').forEach(async (img) => { try { const u = await photoUrl(img.dataset.p); if (u) img.src = u; } catch {} });
+}
+async function openViewer(id) {
+  const u = await photoUrl(id);
+  if (!u || viewer) return;
+  viewer = document.createElement('div');
+  viewer.className = 'view';
+  viewer.innerHTML = `<button class="mini">とじる</button><img alt="大きくした写真" src="${u}">`;
+  viewer.onclick = (e) => { if (e.target.tagName === 'IMG') viewer.classList.toggle('zoom'); else history.back(); };
+  history.pushState({ d: depth() + 1 }, '', location.hash);
+  document.body.append(viewer);
+}
+const loadImg = (u) => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error('image')); i.src = u; });
+function draw(img, w, h, crop) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.fillStyle = '#FFF'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high';
+  if (crop) { const s = Math.max(w / img.naturalWidth, h / img.naturalHeight); x.drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s); } else x.drawImage(img, 0, 0, w, h);
+  return c;
+}
+// 小さくして保存（スクショの文字が読める大きさは残す）
+async function addPhoto(blob) {
+  const u = URL.createObjectURL(blob);
+  try {
+    const img = await loadImg(u), w = img.naturalWidth, h = img.naturalHeight;
+    const s = Math.min(1, 1080 / Math.min(w, h), 2200 / Math.max(w, h));
+    const c = draw(img, Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
+    const out = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+    if (!out) throw new Error('blob');
+    const id = 'p' + newId();
+    await dbWrite([['photos', id, { type: 'image/jpeg', data: await out.arrayBuffer() }]]);
+    return id;
+  } finally { URL.revokeObjectURL(u); }
+}
+async function makeThumb(id) {
+  try { const u = await photoUrl(id); return u ? draw(await loadImg(u), 309, 342, true).toDataURL('image/jpeg', 0.75) : ''; } catch { return ''; }
+}
+// どのレシピにも使われていない写真を片づける
+async function sweep() {
+  const kv = await (async () => { const o = []; for (const k of await dbKeys('kv')) if (String(k).startsWith('draft:')) o.push(await dbGet('kv', k)); return o; })();
+  const used = new Set([...await dbAll('recipes'), ...kv.map((x) => x.d)].flatMap((r) => (r.photos || []).map((p) => p.id)));
+  const lost = (await dbKeys('photos')).filter((id) => !used.has(id));
+  if (lost.length) await dbWrite(lost.map((id) => ['photos', id]));
+}
+
+// ===== 1 一覧 =====
+const F = { q: '', cat: '', tag: '', like: false, cx: 0, tx: 0 };
+const badge = () => K.kago.items.filter((i) => !i.done).length;
+const kagoBtn = () => { const n = badge(); return `<button class="ico" data-a="go" data-v="/kago" aria-label="かご ${n}品">${I.kago}${n ? `<span class="badge">${n}</span>` : ''}</button>`; };
+function found() {
+  const q = String(F.q).normalize('NFKC').split(/\s+/).map(fold).filter(Boolean);
+  return live().filter((r) => (!F.cat || (F.cat === '-' ? !catOf(r) : r.cat === F.cat)) && (!F.tag || (r.tags || []).includes(F.tag)) && (!F.like || r.like)
+    && q.every((w) => fold(showName(r) + '\n' + r.ing).includes(w)));
+}
+function card(r) {
+  const c = catOf(r), ing = lines(r.ing).filter((l) => !isHead(l)).map((l) => splitIng(l).name).join('、');
+  return `<div class="rc"><button class="go" data-a="go" data-v="/r/${r.id}">
+    ${r.thumb ? `<img src="${r.thumb}" alt="">` : `<span class="no">${r.url && !ing ? 'リンク' : '写真なし'}</span>`}
+    <span class="tx"><span class="nm zen${showName(r).length > 11 ? ' long' : ''}">${esc(showName(r))}</span>
+    <span class="chips"><span class="chip" style="background:${catBg(c)}">${esc(c ? c.name : '未分類')}</span>${tagsOf(r).map((t) => `<span class="chip">${esc(t.name)}</span>`).join('')}</span>
+    <span class="ing">${esc(ing || (r.url ? '元のページ：' + siteName(r.url) : ''))}</span></span></button>
+    <button class="heart" data-a="like" data-v="${r.id}" aria-label="作りたいに入れる" aria-pressed="${!!r.like}">${I.heart(r.like)}</button></div>`;
+}
+function listBody() {
+  const l = found();
+  $('#cnt').textContent = l.length + '件';
+  $('#list').innerHTML = l.length ? l.map(card).join('') : `<p class="empty">${live().length ? 'あてはまるレシピがありません' : 'まだレシピがありません<br>右下の「＋」から入れてね'}</p>`;
+}
+SCREENS.list = () => {
+  put(`<div class="top"><div class="ttl"><h1>${esc(K.title || DEF.title)} <span class="sub" id="cnt" style="font-family:'Kosugi Maru',sans-serif;font-weight:400;white-space:nowrap"></span></h1>
+    <span style="display:flex;gap:2px;flex:none">${kagoBtn()}<button class="ico" data-a="go" data-v="/settings" aria-label="設定">${I.set}</button></span></div>
+    <div style="display:flex;gap:8px"><input class="in search" type="search" aria-label="レシピを検索" placeholder="料理名・材料でさがす" value="${esc(F.q)}" data-i="q"><button class="round" data-a="flike" aria-label="作りたいレシピだけ見る" aria-pressed="${F.like}">${I.heart(F.like)}</button></div>
+    <div class="scroll" id="cb" role="group" aria-label="カテゴリ">${[{ id: '', name: 'すべて' }, ...K.cats, { id: '-', name: '未分類' }].map((c) => `<button class="cat${F.cat === c.id ? ' sel' : ''}" aria-pressed="${F.cat === c.id}" style="background:${c.id === '' ? '#FFF' : catBg(c.id === '-' ? null : c)}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    ${K.tags.length ? `<div class="scroll" id="tb" role="group" aria-label="タグ">${K.tags.map((t) => `<button class="tag${F.tag === t.id ? ' sel' : ''}" aria-pressed="${F.tag === t.id}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}</div>` : ''}</div>
+    <div class="list" id="list"></div><button class="fab" data-a="add" aria-label="レシピを追加">${I.plus}</button>`);
+  listBody();
+  const keepBars = () => { F.cx = $('#cb').scrollLeft; F.tx = $('#tb') ? $('#tb').scrollLeft : 0; };
+  $('#cb').onscroll = keepBars; if ($('#tb')) $('#tb').onscroll = keepBars;
+  acts.q = (_, el) => { F.q = el.value; listBody(); };
+  acts.flike = () => { F.like = !F.like; redraw(); };
+  acts.cat = (v) => { F.cat = v; redraw(); };
+  acts.tag = (v) => { F.tag = F.tag === v ? '' : v; redraw(); };
+  acts.like = async (id, el) => { const r = byId(id); if (await putRecipes([{ ...r, like: !r.like }])) { F.like ? listBody() : (el.innerHTML = I.heart(!r.like), el.setAttribute('aria-pressed', String(!r.like))); } };
+  acts.add = () => openNew();
+};
+
+// ===== 2・3 登録と編集 =====
+let form = null, draftT = 0;
+const blank = () => ({ name: '', serv: '', cat: '', tags: [], ing: '', how: '', memo: '', url: '', photos: [] });
+const FIELDS = Object.keys(blank());
+const pickF = (r) => { const o = blank(); FIELDS.forEach((k) => { if (r[k] !== undefined) o[k] = structuredCloneSafe(r[k]); }); return o; };
+const hasAny = (d) => !!(d && (['name', 'ing', 'how', 'memo', 'url'].some((k) => String(d[k] || '').trim()) || d.photos.length));
+const dKey = (f) => 'draft:' + (f.rid || 'new');
+const changed = (f) => f.rid ? JSON.stringify(f.d) !== f.orig : hasAny(f.d);
+function saveDraft() { // 書きかけを残す
+  clearTimeout(draftT); draftT = 0;
+  if (!form) return Promise.resolve();
+  const f = form;
+  return dbWrite([['kv', dKey(f), changed(f) ? { rid: f.rid, d: structuredCloneSafe(f.d), via: f.via, full: f.full } : undefined]]).catch((e) => console.error(e));
+}
+const touchDraft = () => { clearTimeout(draftT); draftT = setTimeout(saveDraft, 400); };
+addEventListener('pagehide', () => { if (draftT) saveDraft(); });
+function startForm(o) { form = { rid: '', via: '', full: false, d: blank(), ...o }; form.orig = form.rid ? JSON.stringify(pickF(byId(form.rid))) : ''; }
+// 書きかけがあれば「続きから書きますか？」。返事：draft / null（やめた）/ false（なし・消した）
+async function askDraft(key) {
+  const x = await dbGet('kv', key);
+  if (!x || !hasAny(x.d) || (x.rid && (!byId(x.rid) || byId(x.rid).deletedAt))) return false;
+  for (;;) {
+    const a = await ask({ title: '書きかけのレシピがあります', text: (x.d.name ? '「' + x.d.name + '」　' : '') + '続きから書きますか？', no: '消す', yes: '続きを書く' });
+    if (a === null) return null;
+    if (a) return x;
+    if (await ask({ title: '書きかけを消しますか？', text: '消すと、もう戻せません。', yes: '消す' })) { await dbWrite([['kv', key, undefined]]); return false; }
+  }
+}
+async function openNew() {
+  const x = await askDraft('draft:new');
+  if (x === null) return;
+  startForm(x || {});
+  go(form.full ? '/full' : '/new');
+}
+async function openEdit(id, focus) {
+  const x = await askDraft('draft:' + id);
+  if (x === null) return;
+  startForm(x || { rid: id, d: pickF(byId(id)) });
+  form.focus = focus;
+  go('/full');
+}
+function bindForm() {
+  const f = form;
+  leave = () => { if (form !== f) return; const c = changed(f); if (draftT || c) saveDraft(); if (c && !['/new', '/full'].includes(decodeURI(location.hash.slice(1)))) { toast('書きかけは残してあります'); form = null; } };
+  acts.f = (k, el) => { f.d[k] = el.value; touchDraft(); };
+  acts.save = saveForm;
+  acts.photo = async (i) => {
+    const p = f.d.photos[+i];
+    if (!p) return choosePhotos();
+    const a = await ask({ title: +i ? (+i + 1) + '枚目の写真' : '表紙の写真', yes: null, html: `<button class="wht" data-r="see">大きく見る</button><button class="wht" data-r="chg">写真を変える</button>${+i ? '<button class="wht" data-r="top">表紙にする</button>' : ''}<button class="wht" data-r="del">この写真をはずす</button><button class="link center" data-r="0">やめる</button>` });
+    if (a === 'see') openViewer(p.id);
+    if (a === 'chg') choosePhotos(+i);
+    if (a === 'top') { f.d.photos.unshift(f.d.photos.splice(+i, 1)[0]); touchDraft(); redraw(); }
+    if (a === 'del' && await ask({ title: 'この写真をはずしますか？', yes: 'はずす' })) { f.d.photos.splice(+i, 1); touchDraft(); redraw(); }
+  };
+  acts.pos = (i, el) => { f.d.photos[+i].pos = el.value; touchDraft(); };
+}
+function choosePhotos(at) {
+  const f = form, el = $('#picker');
+  el.value = ''; el.multiple = at === undefined;
+  el.onchange = () => putPhotos(f, [...el.files], at);
+  el.click();
+}
+async function putPhotos(f, files, at) {
+  if (!files.length) return;
+  toast('写真を入れています…', 20000);
+  const room = at === undefined ? 3 - f.d.photos.length : 1;
+  let bad = 0;
+  for (const b of files.slice(0, room)) {
+    try { const id = await addPhoto(b); if (at === undefined) f.d.photos.push({ id, pos: 'last' }); else f.d.photos[at] = { ...f.d.photos[at], id }; } catch (e) { console.error(e); bad++; }
+  }
+  toast(bad ? '入れられない写真がありました' : files.length > room ? '写真は3枚までなので、最初の' + room + '枚だけ入れました' : '写真を入れました');
+  if (form === f) { touchDraft(); if (['/new', '/full'].includes(path)) redraw(); }
+}
+function photoSlots(d, full) {
+  const n = full ? 3 : Math.min(3, d.photos.length + 1), st = steps(d.how).length;
+  return `<div class="photos">${[0, 1, 2].slice(0, n).map((i) => {
+    const p = d.photos[i], cap = i ? (i + 1) + '枚目' : '表紙';
+    return `<div class="stack"><button class="slot" data-a="photo" data-v="${i}" aria-label="${cap}${p ? '' : 'の写真を選ぶ'}">${p ? `<img data-p="${p.id}" alt="">` : I.cam + (full ? cap : '追加する')}</button>${p ? `<span class="cap">${cap}</span>` : ''}
+    ${full && i && p ? `<select class="pos" data-c="pos" data-v="${i}" aria-label="${cap}を出す場所">${Array.from({ length: st }, (_, k) => `<option value="${k + 1}"${String(p.pos) === String(k + 1) ? ' selected' : ''}>手順${k + 1}</option>`).join('')}<option value="last"${p.pos === 'last' || +p.pos > st ? ' selected' : ''}>最後</option></select>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+SCREENS.new = () => {
+  if (!form || form.rid) return swap('/');
+  form.full = false;
+  const d = form.d;
+  put(head('レシピの登録', 'やめる', '/') + `<div class="body">
+    <div class="stack"><label class="lab" for="lk">リンク</label><div style="display:flex;gap:8px"><input class="in" id="lk" type="url" inputmode="url" placeholder="https://" value="${esc(d.url)}" data-i="f" data-v="url" style="flex:1;min-width:0"><button class="mini" style="height:48px;border-radius:24px" data-a="paste">貼る</button></div></div>
+    <div class="stack"><span class="lab">写真・スクショ（3枚まで）</span>${d.photos.length ? photoSlots(d, false) : `<button class="slot" style="font-size:14px" data-a="photo" data-v="0">${I.cam}写真を選ぶ</button>`}</div>
+    <div class="stack"><label class="lab" for="nm">料理名</label><input class="in" id="nm" placeholder="あとからでも入れられます" value="${esc(d.name)}" data-i="f" data-v="name"></div>
+    <button class="pri" data-a="save">保存する</button>
+    <button class="wht" data-a="more">くわしく書く（材料・作り方など）</button>
+    ${ui.open ? importBox() : '<button class="link center" data-a="imp">もらったレシピ・文章から入れる</button>'}</div>`);
+  bindForm();
+  acts.more = () => { form.full = true; swap('/full'); };
+  acts.paste = async () => {
+    const t = await readClip();
+    const u = findUrl(t);
+    if (!u) { toast(t === null ? 'リンクの欄を長押しして「貼り付け」を選んでね' : 'コピーした中に、リンクがありません'); if (t === null) $('#lk').focus(); return; }
+    if (d.url && d.url !== u && !await ask({ title: 'リンクを入れかえますか？', text: '今入っているリンクは消えます。', yes: '入れかえる' })) return;
+    d.url = u; if (!form.via) form.via = 'paste';
+    const n = cleanName(t); if (!d.name && n) d.name = n;
+    touchDraft(); redraw();
+  };
+  acts.imp = () => { ui.open = true; ui.txt = ''; ui.found = null; redraw(); };
+  acts.impClose = () => { ui.open = false; redraw(); };
+  acts.impText = (_, el) => { ui.txt = el.value; };
+  const look = () => { ui.found = parseText(ui.txt); ui.ng = !ui.found.length; redraw(); };
+  acts.impPaste = async () => { const t = await readClip(); if (t) ui.txt = t; ui.hand = true; if (t || ui.txt) look(); else redraw(); };
+  acts.impLook = () => { if (String(ui.txt).trim()) look(); else toast('文章を貼ってね'); };
+  acts.impAgain = () => { ui.found = null; ui.ng = false; redraw(); };
+  acts.impGo = () => importAll(ui.found);
+};
+const readClip = async () => { try { return await navigator.clipboard.readText(); } catch { return null; } };
+function importBox() {
+  const f = ui.found && ui.found.length ? ui.found : null;
+  let s = '<div class="beige stack" style="gap:12px"><p style="font-size:13px">LINEでもらったレシピや、料理名とリンクが並んだ文を貼ってね。いくつもまとめて入れられます。</p>';
+  if (f) return s + `<p>${f.length}件見つかりました<br>${f.map((r) => '・' + esc(showName(r))).join('<br>')}</p><div class="row" style="margin:0"><button class="two" data-a="impAgain">文章を直す</button><button class="two y" data-a="impGo">${f.length}件を登録</button></div></div>`;
+  if (ui.hand || ui.ng) s += `${ui.ng ? '<p>うまく分けられませんでした。料理名の次の行にリンクがあるか、「材料」「作り方」の文字があるか見てみてね。</p>' : ''}<textarea class="in" rows="7" aria-label="文章" placeholder="ここを長押しして「貼り付け」" data-i="impText">${esc(ui.txt)}</textarea>`;
+  return s + `<div class="row" style="margin:0"><button class="two" data-a="impClose">とじる</button>${ui.hand || ui.ng ? '<button class="two y" data-a="impLook">さがす</button>' : '<button class="two y" data-a="impPaste">貼り付ける</button>'}</div></div>`;
+}
+async function importAll(list) {
+  const now = Date.now(), lost = new Set();
+  const rs = list.map((x, i) => {
+    const c = K.cats.find((k) => fold(k.name) === fold(x.catName));
+    if (x.catName && !c && x.catName !== '未分類') lost.add(x.catName);
+    return newRecipe({ ...blank(), name: x.name, serv: x.serv, cat: c ? c.id : '', tags: K.tags.filter((t) => x.tagNames.some((n) => fold(n) === fold(t.name))).map((t) => t.id), ing: x.ing, how: x.how, memo: x.memo, url: x.url }, now - i);
+  });
+  if (!await putRecipes(rs, rs.length)) return;
+  clearF();
+  ui.open = false; leave = null;
+  if (hasAny(form && form.d)) await saveDraft();
+  form = null;
+  home(rs.length === 1 ? '/r/' + rs[0].id : '');
+  toast(rs.length + '件を登録しました' + (lost.size ? '（「' + [...lost].join('」「') + '」はカテゴリにないので未分類です）' : ''), lost.size ? 6000 : 2600);
+  remind();
+}
+const newRecipe = (d, at = Date.now()) => ({ ...d, id: 'r' + newId(), like: false, made: [], thumb: '', createdAt: at, updatedAt: at, deletedAt: 0 });
+const clearF = () => Object.assign(F, { q: '', cat: '', tag: '', like: false, cx: 0, tx: 0 });
+
+const TIDY_NOTE = '保存する前に、変わるところをお見せします';
+SCREENS.full = () => {
+  if (!form) return swap('/');
+  form.full = true;
+  const d = form.d, r = form.rid && byId(form.rid);
+  put(head('くわしく書く', 'やめる', '/') + `<div class="body">
+    <div class="stack"><span class="lab">写真（3枚まで）</span>${photoSlots(d, true)}<p class="sub">2・3枚目は、選んだ手順のすぐ下に出ます</p></div>
+    <div style="display:flex;gap:12px"><div class="stack" style="flex:1;min-width:0"><label class="lab" for="nm">料理名</label><input class="in" id="nm" value="${esc(d.name)}" data-i="f" data-v="name"></div><div class="stack" style="width:96px"><label class="lab" for="sv">何人分</label><input class="in" id="sv" value="${esc(d.serv)}" data-i="f" data-v="serv"></div></div>
+    <div class="stack"><span class="lab">カテゴリ（1つ）</span><div class="wrap">${K.cats.map((c) => `<button class="cat${d.cat === c.id ? ' sel' : ''}" aria-pressed="${d.cat === c.id}" data-a="cat" data-v="${c.id}">${esc(c.name)}</button>`).join('')}<button class="cat add" data-a="addC">＋ 追加</button></div></div>
+    <div class="stack"><span class="lab">タグ（いくつでも）</span><div class="wrap">${K.tags.map((t) => `<button class="tag${d.tags.includes(t.id) ? ' sel' : ''}" aria-pressed="${d.tags.includes(t.id)}" data-a="tag" data-v="${t.id}">＃${esc(t.name)}</button>`).join('')}<button class="tag add" data-a="addT">＋ 追加</button></div></div>
+    <div class="stack"><label class="lab" for="ing">材料</label><textarea class="in" id="ing" rows="6" placeholder="1行に1つずつ" data-i="f" data-v="ing">${esc(d.ing)}</textarea></div>
+    <div class="stack"><label class="lab" for="how">作り方</label><textarea class="in" id="how" rows="5" placeholder="1行に1手順ずつ" data-i="f" data-v="how" data-c="how">${esc(d.how)}</textarea>
+      <button class="mini" style="align-self:flex-start" data-a="tidy">${ui.before ? 'もとに戻す' : '表記をそろえてみる'}</button><p class="sub" aria-live="polite">${esc(ui.note || TIDY_NOTE)}</p></div>
+    <div class="stack"><label class="lab" for="memo">メモ</label><textarea class="in" id="memo" rows="3" placeholder="次に作るときに気をつけることなど" data-i="f" data-v="memo">${esc(d.memo)}</textarea></div>
+    <div class="stack"><label class="lab" for="url">参考ページのリンク</label><input class="in" id="url" type="url" inputmode="url" placeholder="https://" value="${esc(d.url)}" data-i="f" data-v="url"></div>
+    <div class="stack"><button class="pri" data-a="save">保存する</button><p class="sub" style="text-align:center">書きかけは自動で残ります</p></div>
+    ${!r ? '' : ui.ask ? askBox('ごみ箱に入れますか？<br>30日間は、もとに戻せます。', '入れる', 'trash') : '<button class="link center" data-a="askTrash">このレシピをごみ箱へ</button>'}</div>`);
+  bindForm();
+  const f0 = acts.f;
+  acts.f = (k, el) => { f0(k, el); if ((k === 'ing' || k === 'how') && ui.before) { ui.before = null; ui.note = ''; $('[data-a=tidy]').textContent = '表記をそろえてみる'; $('[data-a=tidy]').nextElementSibling.textContent = TIDY_NOTE; } };
+  acts.how = () => { if (d.photos.length > 1) { const el = $('.photos'); el.outerHTML = photoSlots(d, true); hydrate(); } };
+  acts.cat = (v) => { d.cat = d.cat === v ? '' : v; touchDraft(); redraw(); };
+  acts.tag = (v) => { d.tags = d.tags.includes(v) ? d.tags.filter((t) => t !== v) : [...d.tags, v]; touchDraft(); redraw(); };
+  acts.addC = async () => { const x = await addKind('cats'); if (x) { d.cat = x.id; touchDraft(); redraw(); } };
+  acts.addT = async () => { const x = await addKind('tags'); if (x) { if (!d.tags.includes(x.id)) d.tags.push(x.id); touchDraft(); redraw(); } };
+  acts.tidy = () => {
+    if (ui.before) { d.ing = ui.before.ing; d.how = ui.before.how; ui.before = null; ui.note = 'もとに戻しました'; }
+    else {
+      const a = tidy(d.ing), b = tidy(d.how), all = [...new Set([...a.found, ...b.found])];
+      if (!all.length) ui.note = 'もうそろっています';
+      else { ui.before = { ing: d.ing, how: d.how }; d.ing = a.text; d.how = b.text; ui.note = '変えたところ：' + all.join('、'); }
+    }
+    touchDraft(); redraw();
+  };
+  acts.askTrash = () => { ui.ask = 1; redraw(); };
+  acts.trash = async () => {
+    clearTimeout(draftT); draftT = 0;
+    if (!await putRecipes([{ ...r, deletedAt: Date.now() }], 0, [['kv', 'draft:' + r.id, undefined]])) return;
+    leave = null; form = null; home(''); toast('ごみ箱に入れました');
+  };
+  if (form.focus) { const el = $('#' + form.focus); form.focus = ''; setTimeout(() => { el.scrollIntoView({ block: 'center' }); el.focus(); }, 50); }
+};
+let saving = false;
+async function saveForm() {
+  if (saving || !form) return;
+  const f = form, d = structuredCloneSafe(f.d);
+  ['name', 'serv', 'memo', 'url'].forEach((k) => { d[k] = d[k].trim(); });
+  if (d.url) {
+    let u = findUrl(d.url);
+    if (!u && /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(d.url)) u = 'https://' + d.url;
+    if (!u) { toast('リンクは https:// から始まるものを入れてね'); return; }
+    d.url = u;
+  }
+  if (!hasAny(d)) { toast('リンク、写真、料理名のどれかを入れてね'); return; }
+  saving = true;
+  try {
+    const old = f.rid && byId(f.rid);
+    if (f.rid && !changed(f)) { leave = null; form = null; await dbWrite([['kv', dKey(f), undefined]]); goBack('/r/' + f.rid); return; }
+    const r = old ? { ...old, ...d, updatedAt: Date.now() } : newRecipe(d);
+    const p = d.photos[0];
+    if (!p) r.thumb = ''; else if (!old || !old.photos[0] || old.photos[0].id !== p.id || !old.thumb) r.thumb = await makeThumb(p.id);
+    clearTimeout(draftT); draftT = 0;
+    if (!await putRecipes([r], 1, [['kv', dKey(f), undefined]])) return;
+    if (!old && ((f.via === 'share') || (f.via === 'paste' && isIOS)) && !K.flags.knows) { K.flags.knows = true; setK('flags'); }
+    leave = null; form = null;
+    if (old) goBack('/r/' + r.id); else { clearF(); home(f.full ? '/r/' + r.id : ''); }
+    toast('保存しました');
+    remind();
+  } catch (e) { console.error(e); toast('保存できませんでした。もう一度押してみてください'); } finally { saving = false; }
+}
+
+// ===== 4・5 レシピ =====
+const cook = { on: false, lock: null, t: 0 };
+async function cookOn() {
+  try { cook.lock = await navigator.wakeLock.request('screen'); } catch { toast('このスマホでは、画面をつけたままにできませんでした'); return false; }
+  cook.on = true; cook.lock.addEventListener('release', () => { if (cook.on) cookOff(true); }); cookTouch(); return true;
+}
+function cookTouch() { if (!cook.on) return; clearTimeout(cook.t); cook.t = setTimeout(() => cookOff(true), 20 * 60 * 1000); }
+function cookOff(show) { cook.on = false; clearTimeout(cook.t); const l = cook.lock; cook.lock = null; if (l) l.release().catch(() => {}); if (show && path.startsWith('/r/')) redraw(); }
+['pointerdown', 'scroll', 'keydown'].forEach((e) => addEventListener(e, cookTouch, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden && cook.on) cookOff(true); });
+
+const link = (u) => /^https?:\/\//i.test(u) ? esc(u) : '#';
+SCREENS.r = (id) => {
+  const r = byId(id);
+  if (!r || r.deletedAt) return swap('/');
+  const c = catOf(r), ing = lines(r.ing), st = steps(r.how), only = r.url && !st.length;
+  const ph = r.photos || [], pics = (k) => ph.slice(1).filter((p) => (k === 'last' ? p.pos === 'last' || !(+p.pos >= 1 && +p.pos <= st.length) : String(p.pos) === String(k))).map((p) => `<img data-p="${p.id}" data-a="zoom" data-v="${p.id}" alt="手順の写真（さわると大きくなります）">`).join('');
+  ui.on = ui.on || {};
+  const items = ing.map((l, i) => ({ i, hd: isHead(l), l, ...splitIng(l) }));
+  const n = items.filter((x) => ui.on[x.i]).length;
+  put(`<div class="head plain"><button class="back" data-a="back">${I.back}一覧</button><div style="display:flex;align-items:center;gap:2px">${kagoBtn()}<button style="height:44px;padding:0 12px" data-a="edit">編集</button></div></div>
+    ${ph[0] ? `<img class="cover" data-p="${ph[0].id}" data-a="zoom" data-v="${ph[0].id}" alt="${esc(showName(r))}">` : ''}
+    <div class="body big">
+    <div class="stack" style="gap:10px"><div style="display:flex;align-items:flex-start;margin:-6px -10px 0 0"><h1 style="padding-top:7px">${esc(showName(r))}</h1><button class="heart" data-a="like" aria-label="作りたいに入れる" aria-pressed="${!!r.like}">${I.heart(r.like, 29)}</button></div>
+      <div class="wrap" style="gap:6px"><span class="chip" style="background:${catBg(c)}">${esc(c ? c.name : '未分類')}</span>${tagsOf(r).map((t) => `<span class="chip">＃${esc(t.name)}</span>`).join('')}</div>
+      ${only ? `<a class="pri" style="min-height:56px;margin-top:6px" href="${link(r.url)}" target="_blank" rel="noopener noreferrer">元のページを見る</a><p class="sub" style="text-align:center">${esc(siteName(r.url))}のページが開きます</p>` : ''}
+      <div class="row" style="margin-top:4px"><button class="two" style="height:48px;border-radius:24px${cook.on ? ';background:#CFE8DC' : ''}" data-a="cook" aria-pressed="${cook.on}">${cook.on ? '料理終了' : '料理開始'}</button><button class="two" style="height:48px;border-radius:24px" data-a="made">作った！</button></div>
+      ${cook.on ? '<p class="note" aria-live="polite">画面が消えないようにしています。最後にさわってから20分たつか、この画面を離れるとオフになります。</p>' : ''}
+      ${ui.msg ? `<div class="note undo" aria-live="polite"><span>${esc(ui.msg)}</span>${ui.undo ? '<button class="link" data-a="undo">取り消す</button>' : ''}</div>` : ''}
+      ${r.made.length ? `<div class="dates"><span>作った日</span>${r.made.map((d) => `<button data-a="askDay" data-v="${d}">${dayText(d)}</button>`).join('')}</div>` : ''}
+      ${ui.ask ? askBox('作った日から' + dayText(ui.ask) + 'を消しますか？', '消す', 'delDay', ui.ask) : ''}</div>
+    <div class="stack"><div style="display:flex;align-items:center;justify-content:space-between;min-height:44px"><h2 class="sec">材料${r.serv && ing.length ? `<span style="font-family:'Kosugi Maru',sans-serif;font-weight:400;font-size:14px;margin-left:8px">${esc(r.serv)}</span>` : ''}</h2>${ing.length ? `<button class="mini${ui.buy ? ' on' : ''}" data-a="buy" aria-pressed="${!!ui.buy}">${ui.buy ? 'とじる' : '買うものを選ぶ'}</button>` : ''}</div>
+      ${ing.length ? `<div class="card">${items.map((x) => x.hd ? `<div class="li hd">${esc(x.l)}</div>` : `<${ui.buy ? 'label' : 'div'} class="li">${ui.buy ? `<input type="checkbox" data-c="chk" data-v="${x.i}"${ui.on[x.i] ? ' checked' : ''}>` : ''}<span class="n">${esc(x.name)}</span><span class="a">${esc(x.amount)}</span></${ui.buy ? 'label' : 'div'}>`).join('')}</div>
+        ${ui.buy ? `<button class="pri" data-a="put">${n ? n + '品をかごに入れる' : 'かごに入れる'}</button><p class="sub" style="text-align:center" aria-live="polite">${esc(ui.note || (n ? '' : '買うものにチェックをつけてね'))}</p>` : ''}`
+      : `<div class="beige stack" style="gap:12px"><div><span class="zen" style="font-size:16px">材料はまだ入っていません</span><br><span style="font-size:14px">買い物リストを作りたいときに入れてね。</span></div><button class="wht" data-a="pasteIng">コピーした材料を貼る</button><button class="wht" data-a="write">自分で書く</button></div>`}</div>
+    ${st.length ? `<div class="stack"><h2 class="sec">作り方</h2><ol class="how">${st.map((s, i) => `<li>${esc(s)}${pics(i + 1)}</li>`).join('')}</ol></div>` : ''}
+    ${pics('last') ? `<div class="last">${pics('last')}</div>` : ''}
+    ${r.memo || (r.url && !only) ? `<div class="stack">${r.memo ? `<h2 class="sec">メモ</h2><p class="beige memo">${esc(r.memo)}</p>` : ''}${r.url && !only ? `<p style="font-size:14px">参考ページ：<a href="${link(r.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 4px">${esc(siteName(r.url))}</a></p>` : ''}</div>` : ''}
+    <button class="wht" data-a="send">${I.send}友達や家族にレシピを送る</button></div>`);
+  if (!leave) leave = () => { if (cook.on) cookOff(); };
+  const save = async (o) => { if (await putRecipes([{ ...byId(id), ...o }])) { redraw(); return true; } };
+  acts.back = () => goBack('/');
+  acts.edit = () => openEdit(id);
+  acts.write = () => openEdit(id, 'ing');
+  acts.like = () => save({ like: !r.like });
+  acts.cook = async () => { if (cook.on) cookOff(); else await cookOn(); redraw(); };
+  acts.made = () => {
+    const t = dayKey(); ui.ask = null;
+    if (r.made.includes(t)) { ui.msg = '今日はもう入っています'; ui.undo = null; return redraw(); }
+    ui.msg = '作った日に' + dayText(t) + 'を入れました'; ui.undo = { t, like: r.like };
+    save({ made: [t, ...r.made], like: false });
+  };
+  acts.undo = () => { const u = ui.undo; ui.msg = ''; ui.undo = null; save({ made: r.made.filter((d) => d !== u.t), like: u.like }); };
+  acts.askDay = (d) => { ui.ask = d; redraw(); };
+  acts.delDay = (d) => { ui.ask = null; ui.msg = ''; ui.undo = null; save({ made: r.made.filter((x) => x !== d) }); };
+  acts.buy = () => { ui.buy = !ui.buy; ui.note = ''; redraw(); };
+  acts.chk = (i, el) => { ui.on[i] = el.checked; ui.note = ''; const k = items.filter((x) => ui.on[x.i]).length; $('[data-a=put]').textContent = k ? k + '品をかごに入れる' : 'かごに入れる'; $('[data-a=put]').nextElementSibling.textContent = k ? '' : '買うものにチェックをつけてね'; };
+  acts.put = async () => {
+    const sel = items.filter((x) => ui.on[x.i]);
+    if (!sel.length) return;
+    const add = addKago(r, sel);
+    if (!await setK('kago')) return;
+    ui.on = {}; ui.note = add ? add + '品をかごに入れました' : 'もうかごに入っています'; redraw();
+  };
+  acts.pasteIng = async () => {
+    let t = await readClip();
+    if (t === null) { openEdit(id, 'ing'); toast('材料の欄を長押しして「貼り付け」を選んでね', 4000); return; }
+    if (!t.trim()) return toast('コピーした材料がありません');
+    const p = parseText(t), one = p.length === 1 && p[0].ing ? p[0] : null, j = joinIng(t);
+    const text = one ? one.ing : j.text, serv = r.serv || (one ? one.serv : j.serv);
+    if (!lines(text).length || (findUrl(text) && lines(text).length === 1)) return toast('コピーした中に、材料がなさそうです');
+    const ls = lines(text);
+    if (await ask({ title: 'この材料を入れますか？', html: `<div class="card" style="max-height:42vh;overflow:auto">${ls.map((l) => `<div class="li">${esc(l)}</div>`).join('')}</div>`, yes: '入れる' })) { if (await putRecipes([{ ...byId(id), ing: text, serv, updatedAt: Date.now() }], 1)) { redraw(); toast('材料を入れました'); remind(); } }
+  };
+  acts.send = () => go('/share/' + id);
+};
+
+// ===== 6・7 かご =====
+function addKago(r, sel) {
+  const g = K.kago; let n = 0;
+  for (const x of sel) {
+    const name = buyName(x.name), key = itemKey(name), a = buyAmount(x.amount);
+    let it = g.items.find((i) => i.key === key && !i.done);
+    if (!it) { it = { id: newId(), key, name, from: [], done: false, at: 0 }; g.items.push(it); }
+    if (it.at) it.at = 0; // 消えかけの品に足したときは、リストに残す
+    if (it.from.some((f) => f.rid === r.id && f.a === a)) continue;
+    it.from.push({ rid: r.id, a }); n++;
+  }
+  if (!g.recipes.some((x) => x.id === r.id)) g.recipes.push({ id: r.id, name: showName(r) });
+  return n;
+}
+const amountOf = (i) => i.from.map((f) => f.a).filter(Boolean).join('＋');
+const HOLD = 3000; // チェックしてから消えるまで（ミリ秒）
+let kagoT = 0;
+function settleKago() { // チェックして時間がたったものを「買ったもの」へ
+  let hit = false, nextAt = Infinity;
+  for (const i of K.kago.items) if (i.at && !i.done) { if (Date.now() - i.at >= HOLD) { i.done = true; i.at = 0; hit = true; } else nextAt = Math.min(nextAt, i.at + HOLD); }
+  clearTimeout(kagoT);
+  if (nextAt < Infinity) kagoT = setTimeout(settleKago, nextAt - Date.now() + 20);
+  if (hit) { setK('kago'); if (path === '/kago') redraw(); }
+}
+SCREENS.kago = () => {
+  const g = K.kago, todo = g.items.filter((i) => !i.done), done = g.items.filter((i) => i.done);
+  put(head('かご', '一覧', '/') + `<div class="body" style="gap:14px;padding-top:16px">
+    ${g.recipes.length ? `<div class="stack"><span class="sub">まとめたレシピ</span><div class="wrap">${g.recipes.map((r) => `<span class="chip" style="font-size:13px;padding:8px 11px;border-radius:14px;white-space:normal">${esc(byId(r.id) ? showName(byId(r.id)) : r.name)}</span>`).join('')}</div></div>` : ''}
+    ${todo.length ? `<div class="card">${todo.map((i) => `<label class="li kg${i.at ? ' ck' : ''}"><input type="checkbox" data-c="chk" data-v="${i.id}"${i.at ? ' checked' : ''}><span class="n">${esc(i.name)}</span><span class="a">${esc(amountOf(i))}</span></label>`).join('')}</div>` : `<p class="empty" style="margin:34px 0 20px">${done.length ? '全部買いました' : 'かごはからっぽです'}</p>`}
+    ${done.length ? `<div class="beige" style="padding:0 14px"><button style="width:100%;height:48px;font-size:14px;display:flex;align-items:center;justify-content:space-between" data-a="open" aria-expanded="${!!ui.open}"><span>買ったもの　${done.length}品</span><span class="sub">${ui.open ? 'とじる' : '見る'}</span></button>
+      ${ui.open ? done.map((i) => `<div class="li" style="border-top:1px dashed #E3D5C2"><span class="n">${esc(i.name)}</span><button class="link" data-a="undo" data-v="${i.id}">リストに戻す</button></div>`).join('') : ''}</div>` : ''}
+    ${g.items.length ? '<button class="mini center" data-a="empty">かごを空にする</button>' : ''}</div>
+    ${todo.length ? '<div class="foot"><button class="pri" style="font-size:16px" data-a="go" data-v="/send">コピー ／ LINEで送る</button></div>' : ''}`);
+  acts.back = () => home('');
+  acts.chk = (id, el) => { const i = g.items.find((x) => x.id === id); i.at = el.checked ? Date.now() : 0; el.closest('.li').classList.toggle('ck', el.checked); setK('kago'); settleKago(); };
+  acts.open = () => { ui.open = !ui.open; redraw(); };
+  acts.undo = (id) => {
+    const i = g.items.find((x) => x.id === id), same = g.items.find((x) => x.key === i.key && !x.done);
+    if (same) { i.from.forEach((f) => { if (!same.from.some((y) => y.rid === f.rid && y.a === f.a)) same.from.push(f); }); g.items = g.items.filter((x) => x !== i); } else { i.done = false; i.at = 0; }
+    setK('kago'); redraw();
+  };
+  acts.empty = async () => { if (await ask({ title: 'かごを空にしますか？', text: '材料と「買ったもの」が全部消えます。', yes: '空にする' })) { clearTimeout(kagoT); K.kago = { recipes: [], items: [] }; await setK('kago'); redraw(); toast('かごを空にしました'); } };
+  settleKago();
+};
+
+// ===== 8 送る内容・15 レシピを送る =====
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {
+    const el = document.createElement('textarea'); el.value = t; el.style.cssText = 'position:fixed;opacity:0'; document.body.append(el); el.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} el.remove(); return ok;
+  }
+}
+async function sendText(t) {
+  if (!navigator.share) { toast((await copyText(t)) ? 'コピーしました。LINEなどに貼ってね' : '送れませんでした'); return; }
+  try { await navigator.share({ text: t }); } catch (e) { if (e.name !== 'AbortError') toast('送る画面を開けませんでした。コピーを使ってね'); }
+}
+SCREENS.send = () => {
+  if (ui.t === undefined) ui.t = '買いものお願いします\n\n' + K.kago.items.filter((i) => !i.done && !i.at).map((i) => (i.name + ' ' + amountOf(i)).trim()).join('\n');
+  put(head('送る内容', 'かご', '/kago') + `<div class="body" style="gap:14px"><label class="lab" for="t">送る前に、ここで自由に直せます</label><textarea class="in" id="t" rows="12" style="font-size:17px;line-height:1.9" data-i="t">${esc(ui.t)}</textarea><p class="sub">チェックずみのものは入れていません</p><button class="pri" style="font-size:16px" data-a="copy">コピーする</button><button class="wht zen" style="font-size:16px" data-a="share">LINEなどで送る</button></div>`);
+  acts.t = (_, el) => { ui.t = el.value; };
+  acts.copy = async () => toast((await copyText(ui.t)) ? 'コピーしました' : 'コピーできませんでした');
+  acts.share = () => sendText(ui.t);
+};
+SCREENS.share = (id) => {
+  const r = byId(id);
+  if (!r || r.deletedAt) return swap('/');
+  if (ui.t === undefined) { ui.t = recipeText(r); ui.m = K.flags.msg; }
+  put(head('レシピを送る', 'レシピ', '/r/' + id) + `<div class="body" style="gap:18px"><div class="stack"><label class="lab" for="m">ひと言（なくても送れます）</label><input class="in" id="m" value="${esc(ui.m)}" data-i="m"></div>
+    <div class="stack"><label class="lab" for="t">送るレシピ</label><textarea class="in" id="t" rows="14" style="font-size:16px" data-i="t">${esc(ui.t)}</textarea><p class="sub">メモと作った日は入りません</p></div>
+    <button class="pri" style="font-size:16px" data-a="share">LINEなどで送る</button><button class="wht" style="margin-top:-6px" data-a="copy">コピーする</button></div>`);
+  const all = () => { if (K.flags.msg !== ui.m) { K.flags.msg = ui.m; setK('flags'); } return (ui.m.trim() ? ui.m.trim() + '\n\n' : '') + ui.t.trim(); };
+  acts.m = (_, el) => { ui.m = el.value; };
+  acts.t = (_, el) => { ui.t = el.value; };
+  acts.copy = async () => toast((await copyText(all())) ? 'コピーしました' : 'コピーできませんでした');
+  acts.share = () => sendText(all());
+};
+
+// ===== 9 設定 =====
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let promptEv = null;
+const needInstall = () => !standalone && (!!promptEv || !K.flags.installed);
+const setRow = (v, t, s) => `<button class="set" data-a="go" data-v="${v}"><span>${t}<small>${esc(s)}</small></span>${I.next}</button>`;
+SCREENS.settings = () => {
+  const g = R.filter((r) => r.deletedAt).length;
+  put(head('設定', '一覧', '/') + `<div class="body"><div class="stack"><label class="zen" for="ttl" style="font-size:17px">題名</label><input class="in" id="ttl" value="${esc(K.title)}" placeholder="${DEF.title}" data-i="ttl"><p class="sub">一覧のいちばん上に出る名前です。好きな名前に変えられます。ホーム画面のアイコンの名前は変わりません。</p></div>
+    <div class="card">${setRow('/bunrui', 'カテゴリとタグ', '追加、名前の変更、並べ替え')}${setRow('/backup', 'バックアップ', K.bk.lastAt ? '前回　' + timeText(K.bk.lastAt) : 'まだ保存していません')}${setRow('/gomi', 'ごみ箱', g + '件')}${setRow('/howto', 'レシピの入れ方', '共有やリンクから、かんたんに入れる方法')}${needInstall() ? setRow('/install', 'ホーム画面に追加する方法', 'アイコンからすぐ開けるようになります') : ''}</div></div>`);
+  let t = 0;
+  const save = () => { clearTimeout(t); t = 0; setK('title'); };
+  acts.ttl = (_, el) => { K.title = el.value.trim().slice(0, 30); clearTimeout(t); t = setTimeout(save, 400); };
+  leave = () => { if (t) save(); };
+};
+
+// ===== 10 カテゴリとタグ =====
+const freeColor = () => { const i = COLORS.findIndex((_, k) => !K.cats.some((c) => c.color === k)); return i < 0 ? K.cats.length % 10 : i; };
+async function addKind(kind) {
+  const isC = kind === 'cats';
+  let name = '';
+  const p = ask({ title: isC ? '新しいカテゴリ' : '新しいタグ', html: '<input class="in" id="nk" maxlength="20" aria-label="名前" placeholder="名前">', yes: '追加する' });
+  const el = $('#nk'); el.oninput = () => { name = el.value; }; setTimeout(() => el.focus(), 30);
+  if (!await p) return null;
+  name = name.trim().replace(/^[#＃]/, '');
+  if (!name) { toast('名前が入っていません'); return null; }
+  const dup = K[kind].find((x) => x.name === name);
+  if (dup) { toast('「' + name + '」はもうあります'); return dup; }
+  const x = isC ? { id: 'c' + newId(), name, color: freeColor() } : { id: 't' + newId(), name };
+  K[kind] = [...K[kind], x];
+  K.bk.dirty = true;
+  await safe(() => dbWrite([['kv', kind, K[kind]], ['kv', 'bk', K.bk]]));
+  return x;
+}
+SCREENS.bunrui = () => {
+  const m = ui.m = ui.m || 'cats', isC = m === 'cats', list = K[m];
+  put(head('カテゴリとタグ', '設定', '/settings') + `<div class="body" style="gap:14px"><div class="row"><button class="two${isC ? ' y' : ''}" style="border-radius:12px" data-a="mode" data-v="cats" aria-pressed="${isC}">カテゴリ</button><button class="two${isC ? '' : ' y'}" style="border-radius:12px" data-a="mode" data-v="tags" aria-pressed="${!isC}">タグ</button></div>
+    <p class="sub">${isC ? '名前や丸をさわると、書き直しや色の変更ができます' : '名前をさわると、書き直せます'}</p>
+    ${list.length ? `<div class="card" style="padding:3px 6px 3px 8px">${list.map((x, i) => `<div class="br"><div class="l">${isC ? `<button class="dot" data-a="pal" data-v="${x.id}" aria-label="色を変える"><i style="background:${COLORS[x.color % 10][1]}"></i></button>` : ''}<input aria-label="名前" maxlength="20" value="${esc(x.name)}" data-c="name" data-v="${x.id}">
+      <button class="ar" data-a="up" data-v="${i}" aria-label="上へ"${i ? '' : ' disabled'}>${I.up}</button><button class="ar" data-a="down" data-v="${i}" aria-label="下へ"${i < list.length - 1 ? '' : ' disabled'}>${I.down}</button><button class="ar del" data-a="askDel" data-v="${x.id}" aria-label="消す">${I.bin}</button></div>
+      ${isC && ui.pal === x.id ? `<div class="pal">${COLORS.map((c, k) => `<button data-a="color" data-v="${k}" aria-label="${c[0]}"><i style="background:${c[1]}${x.color === k ? ';border-color:#6B5646' : ''}"></i></button>`).join('')}</div>` : ''}
+      ${ui.ask === x.id ? `<div style="padding:0 2px 10px">${askBox('「' + esc(x.name) + '」を消しますか？ ' + (isC ? 'レシピは消えずに「未分類」へ移ります。' : 'レシピは消えません。'), '消す', 'del', x.id)}</div>` : ''}</div>`).join('')}</div>` : ''}
+    <button style="height:52px;border-radius:14px;background:#FBEBC0" data-a="add">＋ 追加</button></div>`);
+  const save = async (l) => { K[m] = l; K.bk.dirty = true; await safe(() => dbWrite([['kv', m, l], ['kv', 'bk', K.bk]])); redraw(); };
+  const move = (a, b) => { const l = [...list]; [l[a], l[b]] = [l[b], l[a]]; ui.ask = ui.pal = null; save(l); };
+  acts.mode = (v) => { ui.m = v; ui.ask = ui.pal = null; redraw(); };
+  acts.pal = (id) => { ui.pal = ui.pal === id ? null : id; ui.ask = null; redraw(); };
+  acts.color = (k) => save(list.map((x) => x.id === ui.pal ? { ...x, color: +k } : x));
+  acts.name = (id, el) => {
+    const n = el.value.trim().replace(/^[#＃]/, ''), old = list.find((x) => x.id === id);
+    if (!n || list.some((x) => x.id !== id && x.name === n)) { toast(n ? '「' + n + '」はもうあります' : '名前が空なので、もとに戻しました'); el.value = old.name; return; }
+    save(list.map((x) => x.id === id ? { ...x, name: n } : x));
+  };
+  acts.up = (i) => move(+i, i - 1);
+  acts.down = (i) => move(+i, +i + 1);
+  acts.askDel = (id) => { ui.ask = id; ui.pal = null; redraw(); };
+  acts.del = async (id) => {
+    ui.ask = null;
+    const hit = R.filter((r) => isC ? r.cat === id : (r.tags || []).includes(id)).map((r) => isC ? { ...r, cat: '' } : { ...r, tags: r.tags.filter((t) => t !== id) });
+    if (hit.length && !await putRecipes(hit)) return;
+    if (F.cat === id) F.cat = ''; if (F.tag === id) F.tag = '';
+    save(list.filter((x) => x.id !== id));
+  };
+  acts.add = async () => { if (await addKind(m)) redraw(); };
+};
+
+// ===== 11 バックアップ =====
+const bkName = () => { const d = new Date(); return ((K.title || DEF.title).replace(/[\\/:*?"<>|#%&{}$!'@+`=\s]+/g, ' ').trim().replace(/^\.+/, '') || DEF.title) + '_' + dayKey() + '_' + p2(d.getHours()) + p2(d.getMinutes()); };
+const b64 = (buf) => new Promise((ok, ng) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => ng(f.error); f.readAsDataURL(new Blob([buf])); });
+const unb64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+async function makeBackup() { // 1行に1つずつ入れる（写真が多くても重くなりにくい）
+  const list = live(), at = Date.now();
+  const parts = [JSON.stringify({ app: DB, v: 1, at, title: K.title, cats: K.cats, tags: K.tags, count: list.length }) + '\n'];
+  for (const r of list) {
+    parts.push(JSON.stringify({ r }) + '\n');
+    for (const p of r.photos || []) { const x = await dbGet('photos', p.id); if (x) parts.push(new Blob([JSON.stringify({ p: p.id, type: x.type, data: await b64(x.data) }) + '\n'])); }
+  }
+  parts.push(JSON.stringify({ end: list.length }) + '\n');
+  return { at, file: new File(parts, bkName() + '.txt', { type: 'text/plain' }) };
+}
+async function doBackup() {
+  if (K.bk.lastAt && !K.bk.dirty && !await ask({ title: '前回から変わっていません', text: 'それでも保存しますか？', yes: '保存する' })) return;
+  toast('準備しています…', 60000);
+  let b;
+  try { b = await makeBackup(); } catch (e) { console.error(e); toast('バックアップを作れませんでした'); return; }
+  $('#toast').classList.remove('on');
+  let ok = false;
+  if (navigator.canShare && navigator.canShare({ files: [b.file] })) {
+    const send = () => navigator.share({ files: [b.file] });
+    try { await send(); ok = true; } catch (e) {
+      if (e.name === 'NotAllowedError') { // 準備に時間がかかったときは、もう一度押してもらう
+        if (await ask({ title: '準備ができました', text: '保存先を選んでください。', yes: '選ぶ' })) try { await send(); ok = true; } catch (e2) { if (e2.name !== 'AbortError') ok = download(b.file); }
+      } else if (e.name !== 'AbortError') ok = download(b.file);
+    }
+  } else ok = download(b.file);
+  if (!ok) { toast('保存をやめました'); return; }
+  const day = dayKey(), first = K.bk.lastDay !== day, days = K.bk.days + (first ? 1 : 0);
+  K.bk = { ...K.bk, lastAt: b.at, changes: 0, next: 5, dirty: false, lastDay: day, days: days >= 5 ? 0 : days, tidy: K.bk.tidy || days >= 5 };
+  await setK('bk');
+  toast('バックアップを保存しました');
+  if (path === '/backup') redraw();
+}
+function download(file) { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true; }
+async function readBackup(file) {
+  const have = new Set(R.map((r) => r.id)), trash = new Set(R.filter((r) => r.deletedAt).map((r) => r.id));
+  const out = { recipes: [], photos: [], total: 0, inTrash: 0, end: false, head: null }, need = new Set();
+  const one = (l) => {
+    if (!l.trim()) return;
+    const x = JSON.parse(l);
+    if (!out.head) { if (x.app !== DB || !Array.isArray(x.cats)) throw new Error('not ours'); out.head = x; return; }
+    if (x.r && x.r.id) { out.total++; if (trash.has(x.r.id)) out.inTrash++; else if (!have.has(x.r.id)) { out.recipes.push(x.r); (x.r.photos || []).forEach((p) => need.add(p.id)); } }
+    else if (x.p && need.has(x.p)) out.photos.push([x.p, { type: String(x.type).startsWith('image/') ? x.type : 'image/jpeg', data: unb64(x.data) }]);
+    else if ('end' in x) out.end = true;
+  };
+  const dec = new TextDecoder(), step = 4 * 1024 * 1024;
+  let rest = '';
+  for (let i = 0; i < file.size; i += step) {
+    rest += dec.decode(await file.slice(i, i + step).arrayBuffer(), { stream: true });
+    const ls = rest.split('\n'); rest = ls.pop();
+    for (const l of ls) one(l);
+  }
+  if (rest.trim()) try { one(rest); } catch (e) { if (!out.head) throw e; }
+  if (!out.head) throw new Error('empty');
+  return out;
+}
+async function restore(b) {
+  const fresh = !R.length, h = b.head, map = {}, ops = [];
+  let cats = K.cats, tags = K.tags;
+  if (fresh) { cats = h.cats; tags = h.tags || []; if (h.title) { K.title = h.title; ops.push(['kv', 'title', K.title]); } }
+  else {
+    cats = [...cats]; tags = [...tags];
+    const used = new Set(b.recipes.flatMap((r) => [r.cat, ...(r.tags || [])]));
+    for (const [from, to, isC] of [[h.cats, cats, 1], [h.tags || [], tags, 0]]) for (const x of from) {
+      if (!used.has(x.id)) continue;
+      let y = to.find((z) => z.id === x.id && z.name === x.name) || to.find((z) => z.name === x.name);
+      if (!y) { y = { ...x, id: (isC ? 'c' : 't') + newId() }; if (isC) { const c = COLORS.findIndex((_, k) => !to.some((z) => z.color === k)); if (c >= 0) y.color = c; } to.push(y); }
+      map[x.id] = y.id;
+    }
+  }
+  const fix = (id) => fresh ? id : map[id] || '';
+  const list = b.recipes.map((r) => ({ ...newRecipe(pickF(r)), ...r, ...pickF(r), cat: fix(r.cat), tags: (r.tags || []).map(fix).filter(Boolean), made: Array.isArray(r.made) ? r.made : [], thumb: /^data:image\//.test(r.thumb) ? r.thumb : '', deletedAt: 0 }));
+  ops.push(['kv', 'cats', cats], ['kv', 'tags', tags]);
+  if (!await safe(() => dbWrite([...ops, ...b.photos.map(([id, p]) => ['photos', id, p]), ...list.map((r) => ['recipes', r.id, r]), ['kv', 'bk', { ...K.bk, dirty: true }]]))) return false;
+  K.cats = cats; K.tags = tags; K.bk.dirty = true; R.push(...list);
+  return true;
+}
+SCREENS.backup = () => {
+  const k = K.bk, b = ui.b;
+  put(head('バックアップ', '設定', '/settings') + `<div class="body" style="gap:26px"><div class="stack" style="gap:14px"><h2 style="font-size:17px">バックアップを保存する</h2>
+    <div class="card stack" style="padding:16px"><div class="kv"><span>前回</span><span>${k.lastAt ? timeText(k.lastAt) : 'まだありません'}</span></div><div class="kv"><span>そのあとの登録と編集</span><span>${k.changes}件</span></div></div>
+    <div class="stack"><label class="lab" for="sv">保存先のメモ</label><input class="in" id="sv" value="${esc(k.memo)}" placeholder="どこに保存したか書いておけます" data-i="memo"></div>
+    <button class="pri" style="font-size:16px" data-a="save">バックアップを保存する</button><p class="sub">写真もいっしょに入ります。保存先は、次に出る画面で選べます。</p><p class="beige" style="font-size:13px;padding:12px 14px">ファイルの名前<br>${esc(bkName())}</p></div>
+    <div class="stack" style="gap:14px;padding-top:24px;border-top:1px solid #EFE4D5"><h2 style="font-size:17px">バックアップから戻す</h2><button class="wht" data-a="pick">ファイルを選ぶ</button>
+    ${b ? `<div class="card stack" style="padding:16px;gap:12px"><span class="zen" style="font-size:16px">${b.recipes.length ? '足りないレシピを戻しますか？' : '足りないレシピはありません'}</span><div class="kv"><span>保存した日時</span><span>${timeText(b.head.at)}</span></div><div class="kv"><span>ファイルのレシピ</span><span>${b.total}件</span></div><div class="kv"><span>今のアプリにないもの</span><span>${b.recipes.length}件</span></div>
+      <p class="sub">今あるレシピは、そのまま残ります。${b.inTrash ? '<br>ごみ箱にある' + b.inTrash + '件は、ごみ箱から戻せます。' : ''}${b.end ? '' : '<br>ファイルが途中で切れているようです。読めた分だけ戻せます。'}</p>
+      <div class="row"><button class="two" data-a="close">${b.recipes.length ? 'やめる' : 'とじる'}</button>${b.recipes.length ? `<button class="two y" data-a="doit">${b.recipes.length}件を戻す</button>` : ''}</div></div>` : ''}</div></div>`);
+  let t = 0;
+  acts.memo = (_, el) => { K.bk.memo = el.value; clearTimeout(t); t = setTimeout(() => { t = 0; setK('bk'); }, 400); };
+  leave = () => { if (t) { clearTimeout(t); setK('bk'); } };
+  acts.save = doBackup;
+  acts.pick = () => { const el = $('#filePicker'); el.value = ''; el.onchange = async () => { if (!el.files[0]) return; toast('読んでいます…', 60000); try { ui.b = await readBackup(el.files[0]); $('#toast').classList.remove('on'); } catch (e) { console.error(e); ui.b = null; toast('このアプリのバックアップではないか、ファイルがこわれています', 5000); } if (path === '/backup') redraw(); }; el.click(); };
+  acts.close = () => { ui.b = null; redraw(); };
+  acts.doit = async (_, el) => { el.disabled = true; const n = b.recipes.length; if (await restore(b)) { ui.b = null; toast(n + '件を戻しました'); } redraw(); };
+};
+// 登録と編集が5件たまったら知らせる
+async function remind() {
+  if (K.bk.changes < K.bk.next) return;
+  await new Promise((r) => setTimeout(r, 900));
+  if (dlg || form) return;
+  if (await ask({ title: 'そろそろバックアップしませんか？', text: '登録と編集が' + K.bk.changes + '件たまりました。', no: 'あとで', yes: '保存する' })) { doBackup(); return; }
+  K.bk.next = K.bk.changes + 5; setK('bk');
+}
+
+// ===== 12 ごみ箱 =====
+const DAY = 86400000;
+SCREENS.gomi = () => {
+  const l = R.filter((r) => r.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
+  put(head('ごみ箱', '設定', '/settings') + `<div class="body" style="gap:14px"><p style="font-size:14px;color:#7D6A57">消したレシピは、30日間ここに残ります。</p>${l.map((r) => `<div class="card stack" style="padding:16px;gap:12px"><div><span class="zen" style="font-size:17px">${esc(showName(r))}</span><br><span class="sub">あと${Math.max(1, Math.ceil((r.deletedAt + 30 * DAY - Date.now()) / DAY))}日で消えます</span></div>
+    ${ui.ask === r.id ? `<p style="font-size:14px">消すと、もう戻せません。消しますか？</p><div class="row"><button class="two" data-a="noAsk">やめる</button><button class="two pink" data-a="kill" data-v="${r.id}">消す</button></div>` : `<div class="row"><button class="two y" data-a="undo" data-v="${r.id}">もとに戻す</button><button class="two" data-a="askKill" data-v="${r.id}">今すぐ消す</button></div>`}</div>`).join('') || '<p class="empty">ごみ箱はからっぽです</p>'}</div>`);
+  acts.undo = async (id) => { if (await putRecipes([{ ...byId(id), deletedAt: 0 }])) { redraw(); toast('もとに戻しました'); } };
+  acts.askKill = (id) => { ui.ask = id; redraw(); };
+  acts.kill = async (id) => { ui.ask = null; await erase([byId(id)]); redraw(); };
+};
+async function erase(list) {
+  if (await safe(() => dbWrite(list.flatMap((r) => [['recipes', r.id], ...(r.photos || []).map((p) => ['photos', p.id])])))) R = R.filter((r) => !list.some((x) => x.id === r.id));
+}
+
+// ===== 14 ホーム画面への追加・16/17 レシピの入れ方 =====
+const step = (n, t, s, pic = '') => `<li><div class="st"><span class="num zen" aria-hidden="true">${n}</span><div><b class="zen">${t}</b><span class="sub">${s}</span></div></div>${pic ? `<div class="pic" aria-hidden="true">${pic}</div>` : ''}</li>`;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptEv = e; if (path === '/install') redraw(); else askInstall(); });
+addEventListener('appinstalled', () => { promptEv = null; K.flags && (K.flags.installed = true, setK('flags')); toast('ホーム画面に追加しました。これからはアイコンから開いてね', 5000); if (['/install', '/settings'].includes(path)) redraw(); });
+async function install() { const e = promptEv; if (!e) return; promptEv = null; e.prompt(); }
+let booted = false;
+async function askInstall() { // Android：1回だけ聞く
+  if (!booted || standalone || !promptEv || K.flags.askedInstall || dlg || path !== '/') return;
+  K.flags.askedInstall = true; setK('flags');
+  if (await ask({ title: 'ホーム画面に追加しますか？', text: 'アイコンからすぐ開けるようになります。', no: 'あとで', yes: '追加する' })) install();
+}
+SCREENS.install = () => {
+  const first = ui.first || (ui.first = !K.flags.askedInstall);
+  if (!K.flags.askedInstall) { K.flags.askedInstall = true; setK('flags'); }
+  put(head('はじめに', '設定', '/settings', first ? '一覧' : '設定') + `<div class="body" style="gap:24px;padding:26px 24px"><div class="stack" style="align-items:center;gap:14px"><img src="icon-192.png" alt="" style="width:88px;height:88px;border-radius:20px"><h2 style="font-size:21px;line-height:1.55;text-align:center">ホーム画面に追加してから<br>使ってね</h2></div>
+    ${isIOS ? '<p>追加する前に登録したレシピは、ホーム画面から開いたときに出てこないことがあります。</p>' : ''}<ol class="steps">${isIOS
+    ? step(1, 'Safariの共有ボタンを押す', '四角から矢印が出ているマーク。見あたらないときは「…」の中にあります') + step(2, '「ホーム画面に追加」を選ぶ', '下のほうにあります')
+    : step(1, 'Chromeの右上のボタンを押す', '点が3つ、たてに並んでいるマークです') + step(2, '「ホーム画面に追加」を選ぶ', '次に「インストール」と出たら、それを押します')}${step(3, 'ホーム画面のアイコンから開く', 'これからは、いつもここから開いてね')}</ol>
+    ${promptEv ? '<button class="pri" data-a="inst">追加する</button>' : ''}<button class="wht" data-a="look">このまま中を見てみる</button></div>`);
+  acts.inst = install; acts.look = () => home('');
+  if (first) acts.back = acts.look;
+};
+SCREENS.howto = (auto) => {
+  const fd = '<span class="fd">https://…</span>', save = fd + '<span class="bt zen">保存する</span>', ap = '<span class="ap"><i></i><u></u></span>';
+  const last = step(3, '「保存する」を押す', '料理名は、あとからでも入れられます', save);
+  put((auto ? '<div class="head"><span class="side"></span><h1>レシピの入れ方</h1><span class="side"></span></div>' : head('レシピの入れ方', '設定', '/settings')) + `<div class="body" style="flex:1;padding-top:24px"><ol class="steps">${isIOS
+    ? step(1, 'レシピのページのリンクをコピー', '共有ボタンを押して「コピー」を選びます', `<span class="ring">${I.safari}</span>${I.arrow}<span class="pill zen">コピー</span>`) + step(2, '「ごはんどうしよ」で「貼る」を押す', '右下の＋を押すと出てきます。「ペースト」と出たら、それも押してね', fd + '<span class="bt zen">貼る</span>') + last
+    : step(1, 'レシピのページで「共有」を押す', 'Chromeなら、右上の点が3つのボタンの中です', `<span class="ring">${I.dots}</span>${I.arrow}<span class="pill zen">${I.share}共有</span>`) + step(2, '「ごはんどうしよ」を選ぶ', '見あたらないときは「もっと見る」の中へ', ap + '<span class="ap"><img src="icon-192.png" alt="">ごはんどうしよ</span>' + ap + ap) + last}</ol>
+    <div class="stack" style="margin-top:auto;padding-top:10px">${auto ? '<p class="sub" style="text-align:center">この説明は3回まで出ます。設定からも見られます。</p>' : ''}<button class="pri" data-a="ok">わかった</button></div></div>`);
+  acts.ok = () => goBack(auto ? '/' : '/settings');
+};
+
+// ===== 共有で届いたもの =====
+async function takeShare() {
+  let d;
+  const s = await openDB(DB + '-share', ['share']);
+  try { d = await wait(s.transaction('share').objectStore('share').get('latest')); } finally { s.close(); }
+  if (!d) return false;
+  const p = pickShare(d);
+  const old = await dbGet('kv', 'draft:new');
+  let use = null, kept = false;
+  if (old && hasAny(old.d)) {
+    // 書きかけにリンクがあるのに別のリンクが届いたら、別のレシピ
+    const other = p.url && old.d.url && p.url !== old.d.url;
+    const a = other ? false : await ask({ title: '書きかけのレシピがあります', text: (old.d.name || old.d.url ? '「' + showName(old.d) + '」　' : '') + '届いたものを、書きかけに足しますか？ 別のレシピにすると、書きかけはそのまま保存されます。', no: '別のレシピにする', yes: '足す' });
+    if (a) use = old;
+    else {
+      const r = newRecipe({ ...blank(), ...old.d }); if (r.photos[0]) r.thumb = await makeThumb(r.photos[0].id);
+      if (!await putRecipes([r], 1, [['kv', 'draft:new', undefined]])) return false;
+      kept = true;
+    }
+  }
+  startForm(use || {});
+  form.via = 'share';
+  const f = form;
+  if (p.url && !f.d.url) f.d.url = p.url;
+  if (p.name && !f.d.name) f.d.name = p.name;
+  const room = 3 - f.d.photos.length;
+  let bad = 0;
+  for (const x of d.photos.slice(0, room)) try { f.d.photos.push({ id: await addPhoto(new Blob([x.data], { type: x.type })), pos: 'last' }); } catch (e) { console.error(e); bad++; }
+  await saveDraft();
+  const s2 = await openDB(DB + '-share', ['share']);
+  try { await wait(s2.transaction('share', 'readwrite').objectStore('share').delete('latest')); } finally { s2.close(); }
+  go(f.full ? '/full' : '/new');
+  if (bad) toast('入れられない写真がありました', 4000);
+  else if (d.photoCount > room) toast('写真は3枚までなので、最初の' + room + '枚だけ入れました', 5000);
+  else if (kept) toast('書きかけは、別のレシピとして保存しました', 4000);
+  return true;
+}
+
+// ===== はじまり =====
+async function boot() {
+  const shared = new URLSearchParams(location.search).get('shared');
+  history.replaceState({ d: 0 }, '', location.pathname);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch((e) => console.error(e));
+  try { await loadAll(); } catch (e) {
+    console.error(e);
+    put('<div class="body"><h1 style="font-size:20px">開けませんでした</h1><p>プライベートモードを使っているときは、ふつうの画面で開いてみてください。</p></div>'); return;
+  }
+  render();
+  const old = R.filter((r) => r.deletedAt && Date.now() - r.deletedAt > 30 * DAY);
+  if (old.length) await erase(old);
+  if (standalone && !K.flags.installed) { K.flags.installed = true; setK('flags'); }
+  booted = true;
+  let took = false;
+  if (shared === 'error') toast('届いたものを読めませんでした。もう一度共有してみてください', 5000);
+  else try { took = await takeShare(); } catch (e) { console.error(e); if (shared) toast('届いたものを読めませんでした。もう一度共有してみてください', 5000); }
+  if (!took) await welcome();
+  sweep().catch((e) => console.error(e));
+}
+async function welcome() { // 開いたときのお知らせは、1つずつ
+  if (isIOS && !standalone && !K.flags.askedInstall) return go('/install');
+  for (const k of (await dbKeys('kv')).filter((x) => String(x).startsWith('draft:'))) {
+    const x = await askDraft(k);
+    if (x === null) return;
+    if (x) { startForm(x); return go(x.full || x.rid ? '/full' : '/new'); }
+  }
+  if (standalone && !K.flags.knows && K.flags.howto < 3) { K.flags.howto++; setK('flags'); return go('/howto/auto'); }
+  if (K.bk.tidy) { await ask({ title: '古いバックアップの整理', text: 'いちばん新しいものと、それより前の日のものを1つ残してね。ほかの古いものは消しても大丈夫です。', yes: 'わかった', no: null }); K.bk.tidy = false; setK('bk'); }
+  askInstall();
+}
+// 別の画面（Chromeとアイコン）で変わっていたら読み直す
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { if (draftT) saveDraft(); return; }
+  if (!booted || form || dlg) return;
+  let now = ''; try { now = localStorage.getItem('gohandoushiyo-rev') || ''; } catch {}
+  if (now && now !== rev) { await loadAll(); redraw(); }
+});
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+boot();
+
+</script>
+</body>
+</html>
