@@ -186,7 +186,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2026-12-28 05:55';
+const VERSION = '2026-12-28 16:40';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -272,7 +272,9 @@ const itemKey = (n) => fold(n.replace(/[（(].*?[）)]/g, '')) || fold(n);
 // コピーした材料：「ちくわ」「4本」と行が分かれていたら1行にする
 function joinIng(text) {
   const out = []; let serv = '';
-  for (const l of lines(text)) {
+  // 「2」「人前」と行が分かれていたら1行にする（クラシルの分量を変えるボタン）
+  const src = lines(text).reduce((a, l) => { const p = a.length - 1; if (/^(?:人分|人前)$/.test(l)) { if (p >= 0 && /^[0-9０-９～〜~\-]{1,5}$/.test(a[p])) a[p] += l; return a; } a.push(l); return a; }, []);
+  for (const l of src) {
     const h = l.match(/^[【\[■●]*\s*材料\s*[】\]]?\s*(?:[（(【]?\s*([^）)】]*)[）)】]?)?$/);
     if (h) { if (h[1]) serv = h[1]; continue; }
     if (/^[（(]?\s*約?\s*[0-9０-９][0-9０-９～〜~\-]*\s*(?:人分|人前)\s*[）)]?$/.test(l)) { if (!serv) serv = l.replace(/[（()）\s]/g, ''); continue; }
