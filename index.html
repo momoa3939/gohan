@@ -189,7 +189,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2027-01-02 16:37';
+const VERSION = '2027-01-02 17:45';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -991,7 +991,7 @@ function aiText() {
 【何人分】
 ${K.cats.length ? '【カテゴリ】' + names(K.cats) + ' から1つ\n' : ''}${K.tags.length ? '【タグ】' + names(K.tags) + ' のうち合うものだけ\n' : ''}【材料】1行に1つ。「玉ねぎ 1/4個」のように、品名と分量の間をあける
 【作り方】1行に1手順。番号なし
-【メモ】コツや注意点
+【メモ】コツ、注意点、代わりに使える材料、保存の目安、紹介文にあるおすすめ。1行に1つ
 【リンク】元のページのURL
 
 書いていないことは、足したり予想したりしないでください。
