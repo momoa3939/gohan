@@ -186,7 +186,7 @@ input[type=checkbox]:focus-visible{outline:3px solid #9DBDD3;outline-offset:2px}
 <input id="picker" type="file" accept="image/*" multiple hidden>
 <input id="filePicker" type="file" hidden>
 <script>
-const VERSION = '2026-12-28 16:40';
+const VERSION = '2026-12-28 20:30';
 'use strict';
 // ===== 文章をあつかう道具 =====
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -218,7 +218,7 @@ const showName = (r) => r.name || (r.url ? '名前なし（' + siteName(r.url) +
 // サイトが付ける飾り（「｜クラシル」など）をとる
 const cleanName = (s) => noUrl(s)
   .replace(/\s*【(?:クックパッド|クラシル|デリッシュキッチン|楽天レシピ|Nadia|味の素パーク)[^】]*】.*$/, '').replace(/\s+(?:by|BY)\s+\S.*$/, '')
-  .replace(/\s*[|｜]\s*[^|｜]*$/, '').replace(/\s+-\s+YouTube$/, '')
+  .replace(/\s*[|｜]\s*[^|｜]*$/, '').replace(/(.)の?(?:作り方|つくり方)\s*[|｜]\s*レシピ\s*$/, '$1').replace(/\s+-\s+YouTube$/, '')
   .replace(/(.)(?:の|\s)*(?:簡単|人気)?(?:レシピ(?:動画)?|作り方|つくり方)\s*[・／\/&＆と]\s*(?:レシピ(?:動画)?|作り方|つくり方)$/, '$1').replace(/^[・●■◆\-*\s]+/, '').trim().slice(0, 60);
 
 // ----- 言葉のそろえ方 -----
@@ -266,7 +266,7 @@ const isHead = (l) => /^[【〈＜\[［].*[】〉＞\]］]$/.test(l) || /^[A-Z�
 // 大さじ・小さじ・少々・適量は、買い物では品名だけにする
 const buyAmount = (a) => /大さじ|小さじ|大匙|小匙|少々|少量|適量|適宜|好み|ひとつまみ|ひとつかみ/.test(a) ? '' : a;
 // 「★」「a.」「（A）」などの組の印は、買い物では使わない
-const bare = (n) => n.replace(/^(?:[★☆◇◆※◎●○■▲△]+\s*|[（(【]?[A-Za-zＡ-Ｚａ-ｚ]\s*[）)】.．、:：]\s*|[A-EＡ-Ｅ]\s*(?=[ぁ-んァ-ヶ一-龠])(?!サイズ|コープ))/, '') || n;
+const bare = (n) => n.replace(/^(?:[★☆◇◆※◎●○■▲△]+\s*|[（(【]?[A-Za-zＡ-Ｚａ-ｚ]\s*[）)】.．、:：]\s*|[A-EＡ-Ｅ]\s*(?=[「ぁ-んァ-ヶ一-龠])(?!サイズ|コープ))/, '') || n;
 const buyName = (n) => tidy(bare(n)).text;
 const itemKey = (n) => fold(n.replace(/[（(].*?[）)]/g, '')) || fold(n);
 // コピーした材料：「ちくわ」「4本」と行が分かれていたら1行にする
@@ -349,7 +349,7 @@ const RE_NOISE = /^(?:.{0,15}アプリで(?:ひらく|開く|見る|みる)|無�
 // 作り方の終わりのしるし
 const RE_END = /^[\s【\[■●◆▼]*(?:コツ|ポイント|料理のコツ|このレシピの|レシピID|メモ|質問|よくある|つくれぽ|みんなの(?:つくれぽ|レビュー)|.*件\s*のつくれぽ|似た|関連|おすすめ|その他のレシピ|人気の|レビュー|たべれぽ|栄養|カロリー|著者|アプリをダウンロード|Copyright|©|関連(?:キーワード|記事)|あなたに(?:オススメ|おすすめ)|注目キーワード|初出】|PAGE\s*TOP|お問い合わせ|サイトマップ|プライバシーポリシー|利用規約|運営会社|会社概要|いいなと思ったら応援|チップで応援|この記事が参加している募集|この記事が気に入ったら|料理を安全に楽しむ|こちらのレシピも|記事をよむ)/;
 // 材料の中にまぎれる、分量を変えるボタンとその説明
-const RE_INGNOISE = /^分量の(?:調整|変更)$|^.*(?:分量|人数).*(?:調整|変更|目安|異な).*。$/;
+const RE_INGNOISE = /^分量の(?:調整|変更)$|^.*(?:分量|人数).*(?:調整|変更|目安|異な).*。$|^[＊*※]$|^レシピ提供[:：]|。$/;
 // 作者さんのお知らせ（話題入りのお礼など）は手順ではない
 const RE_THANKS = /話題入り|殿堂入り|人気検索|人気ランキング|トップ\s*[0-9０-９]+\s*入り|つくれぽ\s*[0-9０-９]+/;
 // 「【豚バラ炒め】材料」「【豚バラ炒めの作り方】」のように、料理名とくっついた見出しを「材料」「作り方」に直す
@@ -425,7 +425,10 @@ function splitPaste(raw, onlyHow) {
   if (all.some((l) => /^【\s*(?:料理名|レシピ名)\s*】/.test(l))) { const m = parseText(text); if (m.length === 1 && (m[0].ing || m[0].how)) return { name: m[0].name, ing: m[0].ing, how: m[0].how, serv: m[0].serv }; }
   const hd = plainHeads(all.filter((l) => !(findUrl(l) && !noUrl(l)) && !RE_NOISE.test(l))), ls = hd.ls;
   const last = (re, to) => { for (let k = to - 1; k >= 0; k--) if (re.test(ls[k])) return k; return -1; };
-  const h = ls.findIndex((l, k) => RE_HOW.test(l) && (last(RE_ING, k) >= 0 || last(RE_SERV, k) >= 0));
+  // 見出しのすぐ次が「作り方」なら、ページの中を移動するボタン（味の素パークなど）なので使わない
+  const from = (k) => { const a = last(RE_ING, k); return a >= 0 ? a : last(RE_SERV, k); };
+  const ok = (l, k) => RE_HOW.test(l) && from(k) >= 0, full = ls.findIndex((l, k) => ok(l, k) && k - from(k) > 1);
+  const h = full >= 0 ? full : ls.findIndex(ok);
   const h2 = h >= 0 ? h : ls.findIndex((l) => RE_HOW.test(l));
   const to = h2 < 0 ? ls.length : h2;
   // 始まりは「材料」。見つからなければ「○人分」の行
